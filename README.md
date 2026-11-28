@@ -87,12 +87,12 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 
 | Tipo | Dónde | Qué valida | Cantidad |
 |---|---|---|---|
-| **Unitarias** (JUnit + Mockito, sin Spring) | `src/test/java/.../unitarias/{cita,expediente,mascota,venta}` | Reglas de negocio de los servicios de Cita, Expediente médico, Mascota y Venta con repositorios simulados (`@Mock`), validación de los datos de entrada (Jakarta Validation) y acceso por propiedad a los expedientes | 61 |
+| **Unitarias** (JUnit + Mockito, sin Spring) | `src/test/java/.../unitarias/{cita,expediente,mascota,venta}` | Reglas de negocio de los servicios de Cita, Expediente médico, Mascota y Venta con repositorios simulados (`@Mock`), validación de los datos de entrada (Jakarta Validation) y acceso a los expedientes por rol (VETERINARIO y ADMIN ven cualquiera; CLIENTE solo los de sus mascotas), evaluando las reglas `@PreAuthorize` reales del controlador sin base de datos | 75 |
 | Unitarias de seguridad | `src/test/java/.../security` | Bloqueo por intentos fallidos (reloj controlado) y validador anti-XSS | 22 |
 | Persistencia (`@DataJpaTest`, H2) | `src/test/java/.../persistencia` | Que eliminar una mascota no borre su historial clínico (mapeo JPA) | 3 |
 | Integración y seguridad (`@SpringBootTest` + MockMvc + H2) | `src/test/java/.../seguridad` | Matriz de autorización (cada endpoint × cada rol, y sin token), JWT, amenazas comunes, monitoreo y largo de campos | 342 |
 | Arranque del contexto | `BackendpetsaludApplicationTests` | Que la aplicación levanta con el perfil `test` | 1 |
-| **Total** | | | **429** |
+| **Total** | | | **443** |
 
 ### Cómo ejecutarlas
 
@@ -110,9 +110,10 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 | Resultados en XML (uno por clase) | `target/surefire-reports/TEST-*.xml` |
 | Cobertura (JaCoCo) en HTML, XML y CSV | `target/site/jacoco/index.html`, `jacoco.xml`, `jacoco.csv` |
 
-### Resultados (27-11-2026, JDK 21)
+### Resultados (28-11-2026, JDK 21)
 
-- `./mvnw clean test`: **429 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias (45,2 s).
+- `./mvnw clean verify`: **443 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias y con el umbral de cobertura cumplido (53,3 s).
+- Solo las unitarias de las 4 entidades (`-Dtest='**/unitarias/**/*Test'`): 75 pruebas, 0 fallas.
 - Cobertura de los servicios de las 4 entidades evaluadas:
 
 | Servicio | Líneas (suite completa) | Ramas (suite completa) | Líneas (solo unitarias) | Ramas (solo unitarias) |
