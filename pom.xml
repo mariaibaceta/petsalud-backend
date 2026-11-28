@@ -31,6 +31,11 @@
 		<java.version>17</java.version>
 		<jjwt.version>0.13.0</jjwt.version>
 		<owasp-html-sanitizer.version>20261103.2</owasp-html-sanitizer.version>
+		<!-- Entorno de pruebas (S6): cobertura y reporte HTML de resultados -->
+		<jacoco.version>0.8.16</jacoco.version>
+		<surefire-report.version>3.6.1</surefire-report.version>
+		<!-- Valor por defecto: JaCoCo lo reemplaza con su agente en prepare-agent -->
+		<argLine/>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -110,6 +115,12 @@
 			<artifactId>spring-boot-starter-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Slice @DataJpaTest (Spring Boot 4 lo separó de spring-boot-starter-test) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
@@ -143,6 +154,102 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+			<!-- Expone la ruta del jar de Mockito como propiedad (${org.mockito:mockito-core:jar}) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- JaCoCo: agente de cobertura durante las pruebas y reporte HTML/XML/CSV en target/site/jacoco -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>reporte-cobertura</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<!-- Umbral mínimo (fijado tras medir, 27-11-2026) para los servicios de las 4 entidades evaluadas.
+					     Se aplica en ./mvnw verify: si la cobertura baja, el build falla. -->
+					<execution>
+						<id>umbral-cobertura</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>CLASS</element>
+									<includes>
+										<include>com.petsalud.backendpetsalud.service.CitaServiceImpl</include>
+										<include>com.petsalud.backendpetsalud.service.ExpedienteMedicoServiceImpl</include>
+										<include>com.petsalud.backendpetsalud.service.MascotaServiceImpl</include>
+										<include>com.petsalud.backendpetsalud.service.VentaServiceImpl</include>
+									</includes>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.90</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.85</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Surefire: Mockito se carga como agente al iniciar la JVM (JDK 21+ advierte la carga dinámica).
+			     -Xshare:off evita el aviso de class sharing que provoca el agente.
+			     @{argLine} conserva el agente de JaCoCo. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+				</configuration>
+			</plugin>
+			<!-- Reporte HTML de resultados de las pruebas a partir de los XML de Surefire -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-report-plugin</artifactId>
+				<version>${surefire-report.version}</version>
+				<configuration>
+					<!-- Sin JXR no hay código fuente navegable al que enlazar -->
+					<linkXRef>false</linkXRef>
+				</configuration>
+				<executions>
+					<execution>
+						<id>reporte-html-pruebas</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report-only</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
