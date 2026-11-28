@@ -18,8 +18,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Base de las pruebas de integración: contexto completo, MockMvc real (con todos los filtros de seguridad),
  * H2 en memoria y datos de demostración del perfil test. Cada prueba corre en una transacción que se revierte.
  * <p>
- * Datos sembrados (ids deterministas): 1 gerente, 2 empleado, 3 Ana (cliente), 4 Bruno (cliente);
- * mascota 1 Luna (Ana), mascota 2 Michi (Bruno); expediente/cita 1 de Luna y 2 de Michi;
+ * Datos sembrados (ids deterministas): 1 admin, 2 veterinario, 3 Ana (cliente), 4 Bruno (cliente);
+ * mascota 1 Luna (Ana), mascota 2 Michi (Bruno), mascotas sin historial 3 Kira (Ana) y 4 Rocky (Bruno); expediente/cita 1 de Luna y 2 de Michi;
  * venta 1 y recompensa 1 de Bruno; notificación 1 de Ana y 2 de Bruno.
  */
 @SpringBootTest
@@ -29,8 +29,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public abstract class PruebaIntegracionBase {
 
     protected static final String CLAVE = "PetSalud#2026";
-    public static final String GERENTE = "gerente@petsalud.cl";
-    public static final String EMPLEADO = "empleado@petsalud.cl";
+    public static final String ADMIN = "admin@petsalud.cl";
+    public static final String VETERINARIO = "veterinario@petsalud.cl";
     public static final String ANA = "ana@cliente.cl";
     public static final String BRUNO = "bruno@cliente.cl";
 

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Verificación de PROPIEDAD de recursos (mitiga IDOR / acceso no autorizado a datos sensibles).
  * Se invoca desde las expresiones {@code @PreAuthorize} con el nombre de bean {@code authz}, por ejemplo:
- * <pre>@PreAuthorize("hasAnyRole('EMPLEADO','GERENTE') or @authz.esPropietarioMascota(#id)")</pre>
+ * <pre>@PreAuthorize("hasAnyRole('VETERINARIO','ADMIN') or @authz.esPropietarioMascota(#id)")</pre>
  * Si el recurso no existe o pertenece a otro usuario, devuelve {@code false} (respuesta 403), de modo que
  * un cliente no puede distinguir "no existe" de "no es tuyo" (evita enumeración de IDs).
  */

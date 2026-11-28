@@ -10,6 +10,7 @@ import java.util.List;
 @Repository
 public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByMascotaId(Long mascotaId);
+    boolean existsByMascotaId(Long mascotaId);
     boolean existsByIdAndMascotaPropietarioId(Long id, Long propietarioId);
     List<Cita> findByVeterinarioId(Long veterinarioId);
     List<Cita> findByFechaHoraBetween(LocalDateTime inicio, LocalDateTime fin);

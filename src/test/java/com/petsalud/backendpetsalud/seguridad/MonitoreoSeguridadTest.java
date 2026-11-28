@@ -41,7 +41,7 @@ class MonitoreoSeguridadTest extends PruebaIntegracionBase {
     void inyeccionEnLog(CapturedOutput salida) throws Exception {
         mvc.perform(post("/api/auth/login").with(r -> { r.setRemoteAddr("10.9.9.8"); return r; })
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"x@y.cl\\nevento=LOGIN_EXITOSO usuario=gerente\",\"password\":\"x\"}"));
-        assertThat(salida.getAll()).doesNotContain("\nevento=LOGIN_EXITOSO usuario=gerente");
+                .content("{\"email\":\"x@y.cl\\nevento=LOGIN_EXITOSO usuario=admin\",\"password\":\"x\"}"));
+        assertThat(salida.getAll()).doesNotContain("\nevento=LOGIN_EXITOSO usuario=admin");
     }
 }

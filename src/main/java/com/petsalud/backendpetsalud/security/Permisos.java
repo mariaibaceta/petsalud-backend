@@ -6,10 +6,10 @@ package com.petsalud.backendpetsalud.security;
  */
 public final class Permisos {
 
-    /** Personal de la clínica: EMPLEADO o GERENTE. */
-    public static final String PERSONAL = "hasAnyRole('EMPLEADO','GERENTE')";
-    /** Solo gerencia. */
-    public static final String GERENTE = "hasRole('GERENTE')";
+    /** Personal de la clínica: VETERINARIO o ADMIN. */
+    public static final String PERSONAL = "hasAnyRole('VETERINARIO','ADMIN')";
+    /** Solo administración. */
+    public static final String ADMIN = "hasRole('ADMIN')";
     /** Cualquier usuario con JWT válido. */
     public static final String AUTENTICADO = "isAuthenticated()";
 

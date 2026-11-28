@@ -87,11 +87,11 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
     }
 
     @Test
-    @DisplayName("Token manipulado (rol cambiado a GERENTE sin re-firmar): 401")
+    @DisplayName("Token manipulado (rol cambiado a ADMIN sin re-firmar): 401")
     void tokenManipulado() throws Exception {
         String[] p = token(ANA).split("\\.");
         String payload = new String(Base64.getUrlDecoder().decode(p[1]), StandardCharsets.UTF_8)
-                .replace("\"CLIENTE\"", "\"GERENTE\"");
+                .replace("\"CLIENTE\"", "\"ADMIN\"");
         String alterado = p[0] + "." + Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(payload.getBytes(StandardCharsets.UTF_8)) + "." + p[2];
         mvc.perform(get("/api/ventas").header("Authorization", "Bearer " + alterado))
@@ -112,10 +112,10 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
     }
 
     @Test
-    @DisplayName("Token firmado con otra clave (falsificado como GERENTE): 401")
+    @DisplayName("Token firmado con otra clave (falsificado como ADMIN): 401")
     void tokenOtraFirma() throws Exception {
         SecretKey otra = Keys.hmacShaKeyFor("otra-clave-de-atacante-con-mas-de-256-bits!!".getBytes(StandardCharsets.UTF_8));
-        String falso = Jwts.builder().issuer("petsalud-backend").subject(GERENTE).claim("rol", "GERENTE")
+        String falso = Jwts.builder().issuer("petsalud-backend").subject(ADMIN).claim("rol", "ADMIN")
                 .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis() + 3_600_000))
                 .signWith(otra, Jwts.SIG.HS256).compact();
         mvc.perform(get("/api/ventas").header("Authorization", "Bearer " + falso))
@@ -126,7 +126,7 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
     @DisplayName("Token de otro emisor (iss distinto, misma clave): 401")
     void tokenOtroEmisor() throws Exception {
         SecretKey clave = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secreto));
-        String otroEmisor = Jwts.builder().issuer("otro-sistema").subject(GERENTE).claim("rol", "GERENTE")
+        String otroEmisor = Jwts.builder().issuer("otro-sistema").subject(ADMIN).claim("rol", "ADMIN")
                 .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis() + 3_600_000))
                 .signWith(clave, Jwts.SIG.HS256).compact();
         mvc.perform(get("/api/ventas").header("Authorization", "Bearer " + otroEmisor))
@@ -138,7 +138,7 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
     void tokenSinFirma() throws Exception {
         String h = Base64.getUrlEncoder().withoutPadding().encodeToString("{\"alg\":\"none\"}".getBytes());
         String b = Base64.getUrlEncoder().withoutPadding().encodeToString(
-                ("{\"iss\":\"petsalud-backend\",\"sub\":\"" + GERENTE + "\",\"rol\":\"GERENTE\",\"exp\":4102444800}").getBytes());
+                ("{\"iss\":\"petsalud-backend\",\"sub\":\"" + ADMIN + "\",\"rol\":\"ADMIN\",\"exp\":4102444800}").getBytes());
         mvc.perform(get("/api/ventas").header("Authorization", "Bearer " + h + "." + b + "."))
                 .andExpect(status().isUnauthorized());
     }
@@ -146,7 +146,7 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
     @Test
     @DisplayName("Registro: BCrypt, rol forzado a CLIENTE, id ignorado y sin password en la respuesta")
     void registroSeguro() throws Exception {
-        String cuerpo = "{\"id\":1,\"email\":\"Camila@Cliente.cl\",\"password\":\"MiClave2026\",\"nombre\":\"Camila\",\"rol\":\"GERENTE\"}";
+        String cuerpo = "{\"id\":1,\"email\":\"Camila@Cliente.cl\",\"password\":\"MiClave2026\",\"nombre\":\"Camila\",\"rol\":\"ADMIN\"}";
         mvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.rol").value("CLIENTE"))
@@ -157,9 +157,9 @@ class AutenticacionJwtTest extends PruebaIntegracionBase {
         Usuario guardado = usuarios.findByEmail("camila@cliente.cl").orElseThrow();
         assertThat(guardado.getPassword()).startsWith("$2a$").doesNotContain("MiClave2026");
         assertThat(guardado.getRol()).isEqualTo(Rol.CLIENTE);
-        Usuario gerente = usuarios.findById(1L).orElseThrow();
-        assertThat(gerente.getEmail()).isEqualTo(GERENTE);
-        assertThat(gerente.getRol()).isEqualTo(Rol.GERENTE);
+        Usuario admin = usuarios.findById(1L).orElseThrow();
+        assertThat(admin.getEmail()).isEqualTo(ADMIN);
+        assertThat(admin.getRol()).isEqualTo(Rol.ADMIN);
     }
 
     @Test

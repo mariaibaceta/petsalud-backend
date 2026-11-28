@@ -51,15 +51,15 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(Permisos.GERENTE + " or @authz.esUsuarioActual(#id)")
+    @PreAuthorize(Permisos.ADMIN + " or @authz.esUsuarioActual(#id)")
     public ResponseEntity<UsuarioResponse> actualizarUsuario(@PathVariable Long id,
                                                              @Valid @RequestBody ActualizarUsuarioRequest solicitud) {
         return ResponseEntity.ok(UsuarioResponse.de(usuarioService.actualizarUsuario(id, solicitud)));
     }
 
-    /** Asignación de roles (CLIENTE, EMPLEADO, GERENTE): exclusiva del gerente. */
+    /** Asignación de roles (CLIENTE, VETERINARIO, ADMIN): exclusiva del administrador. */
     @PutMapping("/{id}/rol")
-    @PreAuthorize(Permisos.GERENTE)
+    @PreAuthorize(Permisos.ADMIN)
     public ResponseEntity<UsuarioResponse> cambiarRol(@PathVariable Long id, @Valid @RequestBody CambioRolRequest solicitud,
                                                       @AuthenticationPrincipal UsuarioDetails actual,
                                                       HttpServletRequest request) {
@@ -70,7 +70,7 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(Permisos.GERENTE)
+    @PreAuthorize(Permisos.ADMIN)
     public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id, @AuthenticationPrincipal UsuarioDetails actual,
                                                 HttpServletRequest request) {
         usuarioService.eliminarUsuario(id, actual.getId());

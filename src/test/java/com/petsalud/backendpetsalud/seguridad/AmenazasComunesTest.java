@@ -1,9 +1,12 @@
 package com.petsalud.backendpetsalud.seguridad;
 
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
+import org.junit.jupiter.api.ClassOrderer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +18,13 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Criterio 5: pruebas de protección contra SQL Injection, XSS, CSRF y otras amenazas comunes. */
+/**
+ * Criterio 5: pruebas de protección contra SQL Injection, XSS, CSRF y otras amenazas comunes.
+ * <p>
+ * El bloque "Fuerza bruta" se ejecuta PRIMERO a propósito (orden adverso): así se comprueba que los bloqueos
+ * que provoca no afectan a las demás pruebas, que comparten el mismo contexto de Spring (defecto D7).
+ */
+@TestClassOrder(ClassOrderer.OrderAnnotation.class)
 class AmenazasComunesTest extends PruebaIntegracionBase {
 
     @Autowired
@@ -77,7 +86,7 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         @ValueSource(strings = {"1 OR 1=1", "1;DROP TABLE mascotas", "1'"})
         @DisplayName("Payloads en ids de ruta: 400 (el id debe ser numérico)")
         void enIdDeRuta(String payload) throws Exception {
-            mvc.perform(get("/api/mascotas/" + payload).header("Authorization", bearer(EMPLEADO)))
+            mvc.perform(get("/api/mascotas/" + payload).header("Authorization", bearer(VETERINARIO)))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().string(not(containsStringIgnoringCase("sql"))));
         }
@@ -107,9 +116,9 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         }
 
         @Test
-        @DisplayName("XSS en notificación (empleado) y en motivo de cita (request param): 400")
+        @DisplayName("XSS en notificación (veterinario) y en motivo de cita (request param): 400")
         void otrosCampos() throws Exception {
-            mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(EMPLEADO))
+            mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"mensaje\":\"<img src=x onerror=alert(1)>\",\"tipo\":\"Promoción\"}"))
                     .andExpect(status().isBadRequest());
@@ -200,7 +209,7 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         @Test
         @DisplayName("Ninguna respuesta de usuarios incluye password ni relaciones")
         void sinPassword() throws Exception {
-            mvc.perform(get("/api/usuarios").header("Authorization", bearer(GERENTE)))
+            mvc.perform(get("/api/usuarios").header("Authorization", bearer(ADMIN)))
                     .andExpect(status().isOk())
                     .andExpect(content().string(not(containsString("password"))))
                     .andExpect(content().string(not(containsString("$2a$"))))
@@ -211,7 +220,7 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         @DisplayName("Error de formato: 400 JSON sin stack trace ni nombres de clases")
         void sinStackTrace() throws Exception {
             mvc.perform(get("/api/citas/entre-fechas").param("inicio", "abc").param("fin", "xyz")
-                            .header("Authorization", bearer(EMPLEADO)))
+                            .header("Authorization", bearer(VETERINARIO)))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.trace").doesNotExist())
                     .andExpect(content().string(not(containsString("Exception"))))
@@ -221,7 +230,7 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         @Test
         @DisplayName("JSON malformado: 400 genérico")
         void jsonMalformado() throws Exception {
-            mvc.perform(post("/api/productos").header("Authorization", bearer(EMPLEADO))
+            mvc.perform(post("/api/productos").header("Authorization", bearer(VETERINARIO))
                             .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\": "))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.mensaje").value("El cuerpo de la solicitud no es un JSON válido"));
@@ -232,46 +241,62 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         void asignacionMasivaEnActualizacion() throws Exception {
             mvc.perform(put("/api/usuarios/3").header("Authorization", bearer(ANA))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"nombre\":\"Ana\",\"rol\":\"GERENTE\",\"email\":\"otra@evil.cl\",\"password\":\"x\"}"))
+                            .content("{\"nombre\":\"Ana\",\"rol\":\"ADMIN\",\"email\":\"otra@evil.cl\",\"password\":\"x\"}"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.rol").value("CLIENTE"))
                     .andExpect(jsonPath("$.email").value(ANA));
         }
 
         @Test
-        @DisplayName("Un gerente no puede quitarse su propio rol ni eliminarse a sí mismo")
-        void gerenteNoSeAutoModifica() throws Exception {
-            mvc.perform(put("/api/usuarios/1/rol").header("Authorization", bearer(GERENTE))
+        @DisplayName("Un administrador no puede quitarse su propio rol ni eliminarse a sí mismo")
+        void adminNoSeAutoModifica() throws Exception {
+            mvc.perform(put("/api/usuarios/1/rol").header("Authorization", bearer(ADMIN))
                             .contentType(MediaType.APPLICATION_JSON).content("{\"rol\":\"CLIENTE\"}"))
                     .andExpect(status().isBadRequest());
-            mvc.perform(delete("/api/usuarios/1").header("Authorization", bearer(GERENTE)))
+            mvc.perform(delete("/api/usuarios/1").header("Authorization", bearer(ADMIN)))
                     .andExpect(status().isBadRequest());
         }
 
         @Test
-        @DisplayName("B16: solo un EMPLEADO puede figurar como veterinario de una cita o expediente")
-        void veterinarioDebeSerEmpleado() throws Exception {
+        @DisplayName("B16: solo un usuario con rol VETERINARIO puede figurar como veterinario de una cita o expediente")
+        void veterinarioDebeTenerRolVeterinario() throws Exception {
             mvc.perform(post("/api/citas").header("Authorization", bearer(ANA))
                             .param("mascotaId", "1").param("veterinarioId", "4")
                             .param("fechaHora", "2030-02-01T10:00:00").param("motivo", "Control"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.mensaje", containsString("no es un empleado")));
-            mvc.perform(post("/api/expedientes").header("Authorization", bearer(EMPLEADO))
+                    .andExpect(jsonPath("$.mensaje", containsString("no es un veterinario")));
+            // El ADMIN no puede asignar como veterinario a un cliente (id 3)
+            mvc.perform(post("/api/expedientes").header("Authorization", bearer(ADMIN))
                             .param("mascotaId", "1").param("veterinarioId", "3")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"descripcion\":\"x\",\"diagnostico\":\"y\"}"))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.mensaje", containsString("no es un veterinario")));
+            // D4: un veterinario no puede registrar a nombre de otro usuario
+            mvc.perform(post("/api/expedientes").header("Authorization", bearer(VETERINARIO))
+                            .param("mascotaId", "1").param("veterinarioId", "3")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"descripcion\":\"x\",\"diagnostico\":\"y\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.mensaje", containsString("a su propio nombre")));
         }
     }
 
     @Nested
+    @Order(1)
     @DisplayName("Fuerza bruta")
     class FuerzaBruta {
 
         @Test
         @DisplayName("5 fallos para un email → 6.º intento bloqueado (429 + Retry-After) aunque la clave sea correcta")
         void bloqueoPorEmail() throws Exception {
-            String json = "{\"email\":\"" + BRUNO + "\",\"password\":\"%s\"}";
+            // D7: usuario exclusivo de esta prueba. El bloqueo vive en memoria (no lo revierte el rollback) y
+            // dura 15 minutos; si se usara un usuario compartido (antes Bruno) se romperían las demás pruebas.
+            String victima = "bloqueo.fuerza.bruta@cliente.cl";
+            mvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"" + victima + "\",\"password\":\"" + CLAVE + "\",\"nombre\":\"Victima\"}"))
+                    .andExpect(status().isCreated());
+            String json = "{\"email\":\"" + victima + "\",\"password\":\"%s\"}";
             for (int i = 1; i <= 5; i++) {
                 mvc.perform(post("/api/auth/login").with(desdeIp("10.2.2.2")).contentType(MediaType.APPLICATION_JSON)
                                 .content(json.formatted("Adivinanza" + i)))
@@ -293,11 +318,11 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
                         .andExpect(status().isUnauthorized());
             }
             mvc.perform(post("/api/auth/login").with(desdeIp("10.3.3.3")).contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"email\":\"" + EMPLEADO + "\",\"password\":\"" + CLAVE + "\"}"))
+                            .content("{\"email\":\"" + VETERINARIO + "\",\"password\":\"" + CLAVE + "\"}"))
                     .andExpect(status().isTooManyRequests());
-            // Desde otra IP el empleado sigue pudiendo entrar (no se bloquea a toda la clínica)
+            // Desde otra IP el veterinario sigue pudiendo entrar (no se bloquea a toda la clínica)
             mvc.perform(post("/api/auth/login").with(desdeIp("10.3.3.4")).contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"email\":\"" + EMPLEADO + "\",\"password\":\"" + CLAVE + "\"}"))
+                            .content("{\"email\":\"" + VETERINARIO + "\",\"password\":\"" + CLAVE + "\"}"))
                     .andExpect(status().isOk());
         }
     }

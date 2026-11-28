@@ -42,9 +42,10 @@ public class Mascota {
     @JoinColumn(name = "usuario_id")
     private Usuario propietario;
 
-    @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
+    // D5: sin cascada. El historial clínico (citas y expedientes) no se borra junto con la mascota.
+    @OneToMany(mappedBy = "mascota")
     private List<Cita> citas;
 
-    @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "mascota")
     private List<ExpedienteMedico> expedientesMedicos;
 }

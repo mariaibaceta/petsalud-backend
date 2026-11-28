@@ -46,7 +46,7 @@ public class MascotaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(Permisos.GERENTE + " or @authz.esPropietarioMascota(#id)")
+    @PreAuthorize(Permisos.ADMIN + " or @authz.esPropietarioMascota(#id)")
     public ResponseEntity<Void> eliminarMascota(@PathVariable Long id) {
         mascotaService.eliminarMascota(id);
         return ResponseEntity.noContent().build();

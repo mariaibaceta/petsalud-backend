@@ -46,7 +46,7 @@ public class RecompensaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(Permisos.GERENTE)
+    @PreAuthorize(Permisos.ADMIN)
     public ResponseEntity<Void> eliminarRecompensa(@PathVariable Long id) {
         recompensaService.eliminarRecompensa(id);
         return ResponseEntity.noContent().build();

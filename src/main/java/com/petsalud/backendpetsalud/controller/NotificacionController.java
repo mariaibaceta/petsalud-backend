@@ -53,14 +53,14 @@ public class NotificacionController {
     }
 
     @PutMapping("/{id}/leida")
-    @PreAuthorize(Permisos.GERENTE + " or @authz.esPropietarioNotificacion(#id)")
+    @PreAuthorize(Permisos.ADMIN + " or @authz.esPropietarioNotificacion(#id)")
     public ResponseEntity<Void> marcarComoLeida(@PathVariable Long id) {
         notificacionService.marcarComoLeida(id);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(Permisos.GERENTE + " or @authz.esPropietarioNotificacion(#id)")
+    @PreAuthorize(Permisos.ADMIN + " or @authz.esPropietarioNotificacion(#id)")
     public ResponseEntity<Void> eliminarNotificacion(@PathVariable Long id) {
         notificacionService.eliminarNotificacion(id);
         return ResponseEntity.noContent().build();

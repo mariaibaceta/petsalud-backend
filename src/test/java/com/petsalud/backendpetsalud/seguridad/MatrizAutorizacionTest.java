@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * Criterio 4: TODOS los endpoints tienen regla de acceso y se comportan según la matriz de roles.
  * <p>
- * Cada fila se ejecuta con los 4 usuarios (G = gerente, E = empleado, A = Ana, B = Bruno) y sin token.
+ * Cada fila se ejecuta con los 4 usuarios (D = administrador, V = veterinario, A = Ana, B = Bruno) y sin token.
  * <ul>
  *   <li>Usuario permitido: respuesta 2xx (sin 401/403 y sin errores 4xx/5xx).</li>
  *   <li>Usuario no permitido: 403 Forbidden.</li>
@@ -56,79 +56,79 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
         String futuro = "2030-01-15T10:00:00";
         return List.of(
                 // ---------- Usuarios ----------
-                c("GET", "/api/usuarios/3", null, "GEA"),
-                c("GET", "/api/usuarios/4", null, "GEB"),
-                c("PUT", "/api/usuarios/3", USUARIO, "GA"),
-                c("PUT", "/api/usuarios/2", USUARIO, "GE"),
-                c("PUT", "/api/usuarios/4/rol", "{\"rol\":\"EMPLEADO\"}", "G"),
-                c("DELETE", "/api/usuarios/4", null, "G"),
-                c("GET", "/api/usuarios", null, "GE"),
+                c("GET", "/api/usuarios/3", null, "DVA"),
+                c("GET", "/api/usuarios/4", null, "DVB"),
+                c("PUT", "/api/usuarios/3", USUARIO, "DA"),
+                c("PUT", "/api/usuarios/2", USUARIO, "DV"),
+                c("PUT", "/api/usuarios/4/rol", "{\"rol\":\"VETERINARIO\"}", "D"),
+                c("DELETE", "/api/usuarios/4", null, "D"),
+                c("GET", "/api/usuarios", null, "DV"),
                 // ---------- Mascotas ----------
-                c("POST", "/api/mascotas/propietario/3", MASCOTA, "GEA"),
-                c("POST", "/api/mascotas/propietario/4", MASCOTA, "GEB"),
-                c("GET", "/api/mascotas/1", null, "GEA"),
-                c("GET", "/api/mascotas/2", null, "GEB"),
-                c("PUT", "/api/mascotas/1", MASCOTA, "GEA"),
-                c("PUT", "/api/mascotas/2", MASCOTA, "GEB"),
-                c("DELETE", "/api/mascotas/1", null, "GA"),
-                c("DELETE", "/api/mascotas/2", null, "GB"),
-                c("GET", "/api/mascotas/propietario/3", null, "GEA"),
-                c("GET", "/api/mascotas/propietario/4", null, "GEB"),
+                c("POST", "/api/mascotas/propietario/3", MASCOTA, "DVA"),
+                c("POST", "/api/mascotas/propietario/4", MASCOTA, "DVB"),
+                c("GET", "/api/mascotas/1", null, "DVA"),
+                c("GET", "/api/mascotas/2", null, "DVB"),
+                c("PUT", "/api/mascotas/1", MASCOTA, "DVA"),
+                c("PUT", "/api/mascotas/2", MASCOTA, "DVB"),
+                c("DELETE", "/api/mascotas/3", null, "DA"),
+                c("DELETE", "/api/mascotas/4", null, "DB"),
+                c("GET", "/api/mascotas/propietario/3", null, "DVA"),
+                c("GET", "/api/mascotas/propietario/4", null, "DVB"),
                 // ---------- Citas ----------
-                c("POST", "/api/citas?mascotaId=1&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "GEA"),
-                c("POST", "/api/citas?mascotaId=2&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "GEB"),
-                c("GET", "/api/citas/1", null, "GEA"),
-                c("GET", "/api/citas/2", null, "GEB"),
-                c("PUT", "/api/citas/1/estado?estado=Confirmada", null, "GE"),
-                c("DELETE", "/api/citas/1", null, "GEA"),
-                c("DELETE", "/api/citas/2", null, "GEB"),
-                c("GET", "/api/citas/mascota/1", null, "GEA"),
-                c("GET", "/api/citas/mascota/2", null, "GEB"),
-                c("GET", "/api/citas/veterinario/2", null, "GE"),
-                c("GET", "/api/citas/entre-fechas?inicio=2020-01-01T00:00:00&fin=2035-01-01T00:00:00", null, "GE"),
+                c("POST", "/api/citas?mascotaId=1&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "DVA"),
+                c("POST", "/api/citas?mascotaId=2&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "DVB"),
+                c("GET", "/api/citas/1", null, "DVA"),
+                c("GET", "/api/citas/2", null, "DVB"),
+                c("PUT", "/api/citas/1/estado?estado=Completada", null, "DV"),
+                c("DELETE", "/api/citas/1", null, "DVA"),
+                c("DELETE", "/api/citas/2", null, "DVB"),
+                c("GET", "/api/citas/mascota/1", null, "DVA"),
+                c("GET", "/api/citas/mascota/2", null, "DVB"),
+                c("GET", "/api/citas/veterinario/2", null, "DV"),
+                c("GET", "/api/citas/entre-fechas?inicio=2020-01-01T00:00:00&fin=2035-01-01T00:00:00", null, "DV"),
                 // ---------- Expedientes médicos ----------
-                c("POST", "/api/expedientes?mascotaId=1&veterinarioId=2", EXPEDIENTE, "GE"),
-                c("GET", "/api/expedientes/1", null, "GEA"),
-                c("GET", "/api/expedientes/2", null, "GEB"),
-                c("GET", "/api/expedientes/mascota/1", null, "GEA"),
-                c("GET", "/api/expedientes/mascota/2", null, "GEB"),
-                c("DELETE", "/api/expedientes/1", null, "G"),
+                c("POST", "/api/expedientes?mascotaId=1&veterinarioId=2", EXPEDIENTE, "DV"),
+                c("GET", "/api/expedientes/1", null, "DVA"),
+                c("GET", "/api/expedientes/2", null, "DVB"),
+                c("GET", "/api/expedientes/mascota/1", null, "DVA"),
+                c("GET", "/api/expedientes/mascota/2", null, "DVB"),
+                c("DELETE", "/api/expedientes/1", null, "D"),
                 // ---------- Productos ----------
-                c("POST", "/api/productos", PRODUCTO, "GE"),
-                c("GET", "/api/productos/1", null, "GEAB"),
-                c("PUT", "/api/productos/1", PRODUCTO, "GE"),
-                c("DELETE", "/api/productos/3", null, "G"),
-                c("GET", "/api/productos", null, "GEAB"),
-                c("GET", "/api/productos/categoria?categoria=Juguetes", null, "GEAB"),
-                c("GET", "/api/productos/stock-bajo?cantidad=10", null, "GE"),
+                c("POST", "/api/productos", PRODUCTO, "DV"),
+                c("GET", "/api/productos/1", null, "DVAB"),
+                c("PUT", "/api/productos/1", PRODUCTO, "DV"),
+                c("DELETE", "/api/productos/3", null, "D"),
+                c("GET", "/api/productos", null, "DVAB"),
+                c("GET", "/api/productos/categoria?categoria=Juguetes", null, "DVAB"),
+                c("GET", "/api/productos/stock-bajo?cantidad=10", null, "DV"),
                 // ---------- Ventas ----------
-                c("POST", "/api/ventas?usuarioId=3", "[2]", "GEA"),
-                c("POST", "/api/ventas?usuarioId=4", "[2]", "GEB"),
-                c("GET", "/api/ventas/1", null, "GEB"),
-                c("GET", "/api/ventas/usuario/3", null, "GEA"),
-                c("GET", "/api/ventas/usuario/4", null, "GEB"),
-                c("GET", "/api/ventas", null, "G"),
+                c("POST", "/api/ventas?usuarioId=3", "[2]", "DVA"),
+                c("POST", "/api/ventas?usuarioId=4", "[2]", "DVB"),
+                c("GET", "/api/ventas/1", null, "DVB"),
+                c("GET", "/api/ventas/usuario/3", null, "DVA"),
+                c("GET", "/api/ventas/usuario/4", null, "DVB"),
+                c("GET", "/api/ventas", null, "D"),
                 // ---------- Recompensas ----------
-                c("POST", "/api/recompensas/usuario/4", RECOMPENSA, "GE"),
-                c("GET", "/api/recompensas/1", null, "GEB"),
-                c("GET", "/api/recompensas/usuario/4", null, "GEB"),
-                c("DELETE", "/api/recompensas/1", null, "G"),
+                c("POST", "/api/recompensas/usuario/4", RECOMPENSA, "DV"),
+                c("GET", "/api/recompensas/1", null, "DVB"),
+                c("GET", "/api/recompensas/usuario/4", null, "DVB"),
+                c("DELETE", "/api/recompensas/1", null, "D"),
                 // ---------- Notificaciones ----------
-                c("POST", "/api/notificaciones/usuario/3", NOTIFICACION, "GE"),
-                c("GET", "/api/notificaciones/1", null, "GEA"),
-                c("GET", "/api/notificaciones/2", null, "GEB"),
-                c("GET", "/api/notificaciones/usuario/3", null, "GEA"),
-                c("GET", "/api/notificaciones/usuario/4/no-leidas", null, "GEB"),
-                c("PUT", "/api/notificaciones/1/leida", null, "GA"),
-                c("DELETE", "/api/notificaciones/2", null, "GB")
+                c("POST", "/api/notificaciones/usuario/3", NOTIFICACION, "DV"),
+                c("GET", "/api/notificaciones/1", null, "DVA"),
+                c("GET", "/api/notificaciones/2", null, "DVB"),
+                c("GET", "/api/notificaciones/usuario/3", null, "DVA"),
+                c("GET", "/api/notificaciones/usuario/4/no-leidas", null, "DVB"),
+                c("PUT", "/api/notificaciones/1/leida", null, "DA"),
+                c("DELETE", "/api/notificaciones/2", null, "DB")
         );
     }
 
     static Stream<Arguments> casosPorRol() {
         List<Arguments> args = new ArrayList<>();
         for (Caso caso : matriz()) {
-            args.add(Arguments.of('G', GERENTE, caso));
-            args.add(Arguments.of('E', EMPLEADO, caso));
+            args.add(Arguments.of('D', ADMIN, caso));
+            args.add(Arguments.of('V', VETERINARIO, caso));
             args.add(Arguments.of('A', ANA, caso));
             args.add(Arguments.of('B', BRUNO, caso));
         }

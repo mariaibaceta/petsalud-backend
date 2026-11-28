@@ -19,7 +19,8 @@ public final class MascotaDtos {
             @NotBlank @Size(max = 30) @TextoSeguro String especie,
             @Size(max = 50) @TextoSeguro String raza,
             @PastOrPresent LocalDate fechaNacimiento,
-            @Pattern(regexp = "^[MH]?$", message = "debe ser M o H") String sexo) {
+            // D8: "" no es un sexo válido; el campo es opcional enviándolo como null u omitiéndolo
+            @Pattern(regexp = "^[MH]$", message = "debe ser M o H") String sexo) {
 
         public Mascota aEntidad() {
             return Mascota.builder().nombre(nombre).especie(especie).raza(raza)

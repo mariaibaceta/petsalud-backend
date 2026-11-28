@@ -27,7 +27,7 @@ public class CitaController {
         this.citaService = citaService;
     }
 
-    /** Un CLIENTE solo puede agendar para sus propias mascotas; el veterinario debe ser EMPLEADO. */
+    /** Un CLIENTE solo puede agendar para sus propias mascotas; el veterinario debe tener rol VETERINARIO. */
     @PostMapping
     @PreAuthorize(Permisos.PERSONAL + " or @authz.esPropietarioMascota(#mascotaId)")
     public ResponseEntity<CitaResponse> agendarCita(
@@ -51,11 +51,12 @@ public class CitaController {
     @PreAuthorize(Permisos.PERSONAL)
     public ResponseEntity<CitaResponse> actualizarEstadoCita(
             @PathVariable Long id,
-            @RequestParam @Pattern(regexp = "^(Agendada|Confirmada|Completada|Cancelada)$",
-                    message = "debe ser Agendada, Confirmada, Completada o Cancelada") String estado) {
+            @RequestParam @Pattern(regexp = "^(Completada|Cancelada)$",
+                    message = "debe ser Completada o Cancelada") String estado) {
         return ResponseEntity.ok(CitaResponse.de(citaService.actualizarEstadoCita(id, estado)));
     }
 
+    /** Cancela la cita (estado Cancelada): no la borra, así se conserva el historial. */
     @DeleteMapping("/{id}")
     @PreAuthorize(Permisos.PERSONAL + " or @authz.esPropietarioCita(#id)")
     public ResponseEntity<Void> cancelarCita(@PathVariable Long id) {

@@ -72,12 +72,12 @@ public class UsuarioServiceImpl implements UsuarioService {
         }).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 
-    /** Solo GERENTE (ver controlador). Un gerente no puede cambiar su propio rol (evita quedar sin administración). */
+    /** Solo ADMIN (ver controlador). Un administrador no puede cambiar su propio rol (evita quedar sin administración). */
     @Override
     @Transactional
     public Usuario cambiarRol(Long id, Rol nuevoRol, Long idSolicitante) {
         if (id.equals(idSolicitante)) {
-            throw new ReglaNegocioException("Un gerente no puede modificar su propio rol");
+            throw new ReglaNegocioException("Un administrador no puede modificar su propio rol");
         }
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
@@ -89,7 +89,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Transactional
     public void eliminarUsuario(Long id, Long idSolicitante) {
         if (id.equals(idSolicitante)) {
-            throw new ReglaNegocioException("Un gerente no puede eliminar su propia cuenta");
+            throw new ReglaNegocioException("Un administrador no puede eliminar su propia cuenta");
         }
         if (!usuarioRepository.existsById(id)) {
             throw new RecursoNoEncontradoException("Usuario no encontrado");

@@ -48,9 +48,9 @@ public class VentaController {
         return ResponseEntity.ok(ventaService.listarVentasPorUsuario(usuarioId).stream().map(VentaResponse::de).toList());
     }
 
-    /** Reporte comercial de todas las ventas: exclusivo de gerencia. */
+    /** Reporte comercial de todas las ventas: exclusivo de administración. */
     @GetMapping
-    @PreAuthorize(Permisos.GERENTE)
+    @PreAuthorize(Permisos.ADMIN)
     public ResponseEntity<List<VentaResponse>> listarTodasLasVentas() {
         return ResponseEntity.ok(ventaService.listarTodasLasVentas().stream().map(VentaResponse::de).toList());
     }

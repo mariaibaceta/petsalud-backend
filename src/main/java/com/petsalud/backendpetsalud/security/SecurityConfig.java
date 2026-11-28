@@ -77,17 +77,17 @@ public class SecurityConfig {
                         // Endpoints públicos
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/usuarios/registro").permitAll()
                         .requestMatchers("/error").permitAll()
-                        // Operaciones exclusivas de gerencia (1.ª capa; @PreAuthorize es la 2.ª)
+                        // Operaciones exclusivas de administración (1.ª capa; @PreAuthorize es la 2.ª)
                         .requestMatchers(HttpMethod.DELETE, "/api/usuarios/*", "/api/expedientes/*",
-                                "/api/productos/*", "/api/recompensas/*").hasRole("GERENTE")
-                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/*/rol").hasRole("GERENTE")
-                        .requestMatchers(HttpMethod.GET, "/api/ventas").hasRole("GERENTE")
-                        // Operaciones de personal (EMPLEADO o GERENTE)
+                                "/api/productos/*", "/api/recompensas/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/*/rol").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/ventas").hasRole("ADMIN")
+                        // Operaciones de personal (VETERINARIO o ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/citas/veterinario/*",
-                                "/api/citas/entre-fechas", "/api/productos/stock-bajo").hasAnyRole("EMPLEADO", "GERENTE")
+                                "/api/citas/entre-fechas", "/api/productos/stock-bajo").hasAnyRole("VETERINARIO", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/expedientes", "/api/productos",
-                                "/api/recompensas/usuario/*", "/api/notificaciones/usuario/*").hasAnyRole("EMPLEADO", "GERENTE")
-                        .requestMatchers(HttpMethod.PUT, "/api/productos/*", "/api/citas/*/estado").hasAnyRole("EMPLEADO", "GERENTE")
+                                "/api/recompensas/usuario/*", "/api/notificaciones/usuario/*").hasAnyRole("VETERINARIO", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/productos/*", "/api/citas/*/estado").hasAnyRole("VETERINARIO", "ADMIN")
                         // Resto de la API: requiere JWT válido (la propiedad se verifica con @PreAuthorize)
                         .requestMatchers("/api/**").authenticated()
                         // Cualquier otra ruta: denegada por defecto

@@ -10,7 +10,6 @@ import com.petsalud.backendpetsalud.repository.ExpedienteMedicoRepository;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,32 +19,53 @@ import java.util.Optional;
 @Service
 public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
 
-    @Autowired
-    private ExpedienteMedicoRepository expedienteMedicoRepository;
+    private final ExpedienteMedicoRepository expedienteMedicoRepository;
+    private final MascotaRepository mascotaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private MascotaRepository mascotaRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    public ExpedienteMedicoServiceImpl(ExpedienteMedicoRepository expedienteMedicoRepository, MascotaRepository mascotaRepository, UsuarioRepository usuarioRepository) {
+        this.expedienteMedicoRepository = expedienteMedicoRepository;
+        this.mascotaRepository = mascotaRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     @Override
-    public ExpedienteMedico agregarRegistro(Long mascotaId, Long veterinarioId, ExpedienteMedico registro) {
+    public ExpedienteMedico agregarRegistro(Long mascotaId, Long veterinarioId, ExpedienteMedico registro, Long idSolicitante) {
         Mascota mascota = mascotaRepository.findById(mascotaId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Mascota no encontrada"));
 
-        Usuario veterinario = usuarioRepository.findById(veterinarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Veterinario no encontrado"));
-        // B16: el registro clínico solo puede asociarse a un EMPLEADO de la clínica
-        if (veterinario.getRol() != Rol.EMPLEADO) {
-            throw new ReglaNegocioException("El veterinario indicado no es un empleado de la clínica");
-        }
+        Usuario veterinario = veterinarioResponsable(veterinarioId, idSolicitante);
 
         registro.setMascota(mascota);
         registro.setVeterinario(veterinario);
         registro.setFecha(LocalDateTime.now());
 
         return expedienteMedicoRepository.save(registro);
+    }
+
+    /**
+     * D4: el veterinario del expediente no se acepta a ciegas desde la solicitud.
+     * Un VETERINARIO solo registra a su propio nombre; un ADMIN debe indicar un usuario con rol VETERINARIO (B16).
+     */
+    private Usuario veterinarioResponsable(Long veterinarioId, Long idSolicitante) {
+        Usuario solicitante = usuarioRepository.findById(idSolicitante)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+        if (solicitante.getRol() == Rol.VETERINARIO) {
+            if (veterinarioId != null && !veterinarioId.equals(solicitante.getId())) {
+                throw new ReglaNegocioException("Un veterinario solo puede registrar expedientes a su propio nombre");
+            }
+            return solicitante;
+        }
+        if (veterinarioId == null) {
+            throw new ReglaNegocioException("Debe indicar el veterinario responsable del registro");
+        }
+        Usuario veterinario = usuarioRepository.findById(veterinarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Veterinario no encontrado"));
+        // B16: el registro clínico solo puede asociarse a un usuario con rol VETERINARIO
+        if (veterinario.getRol() != Rol.VETERINARIO) {
+            throw new ReglaNegocioException("El usuario indicado no es un veterinario de la clínica");
+        }
+        return veterinario;
     }
 
     @Override

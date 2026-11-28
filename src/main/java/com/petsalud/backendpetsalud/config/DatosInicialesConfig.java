@@ -48,8 +48,8 @@ public class DatosInicialesConfig {
                     LOG.warn("DEMO_PASSWORD no definida: contraseña aleatoria de demostración = {}", claveDemo);
                 }
                 // Un hash por usuario: BCrypt genera una sal aleatoria en cada encode()
-                Usuario gerente = usuarios.save(usuario("gerente@petsalud.cl", encoder.encode(claveDemo), "Gabriela", "Rojas", Rol.GERENTE));
-                Usuario empleado = usuarios.save(usuario("empleado@petsalud.cl", encoder.encode(claveDemo), "Víctor", "Soto", Rol.EMPLEADO));
+                Usuario admin = usuarios.save(usuario("admin@petsalud.cl", encoder.encode(claveDemo), "Gabriela", "Rojas", Rol.ADMIN));
+                Usuario veterinario = usuarios.save(usuario("veterinario@petsalud.cl", encoder.encode(claveDemo), "Víctor", "Soto", Rol.VETERINARIO));
                 Usuario ana = usuarios.save(usuario("ana@cliente.cl", encoder.encode(claveDemo), "Ana", "Pérez", Rol.CLIENTE));
                 Usuario bruno = usuarios.save(usuario("bruno@cliente.cl", encoder.encode(claveDemo), "Bruno", "Díaz", Rol.CLIENTE));
 
@@ -58,16 +58,16 @@ public class DatosInicialesConfig {
                 Mascota michi = mascotas.save(Mascota.builder().nombre("Michi").especie("Gato").raza("Persa")
                         .fechaNacimiento(LocalDate.of(2019, 8, 2)).sexo("M").propietario(bruno).build());
 
-                expedientes.save(ExpedienteMedico.builder().mascota(luna).veterinario(empleado)
+                expedientes.save(ExpedienteMedico.builder().mascota(luna).veterinario(veterinario)
                         .fecha(LocalDateTime.now().minusDays(30)).descripcion("Vacunación anual")
                         .diagnostico("Sano").tratamiento("Vacuna óctuple").build());
-                expedientes.save(ExpedienteMedico.builder().mascota(michi).veterinario(empleado)
+                expedientes.save(ExpedienteMedico.builder().mascota(michi).veterinario(veterinario)
                         .fecha(LocalDateTime.now().minusDays(10)).descripcion("Control por picazón de oído")
                         .diagnostico("Otitis externa").tratamiento("Gotas óticas por 7 días").build());
 
-                citas.save(Cita.builder().mascota(luna).veterinario(empleado).estado("Agendada")
+                citas.save(Cita.builder().mascota(luna).veterinario(veterinario).estado("Agendada")
                         .fechaHora(LocalDateTime.now().plusDays(7).withNano(0)).motivo("Control general").build());
-                citas.save(Cita.builder().mascota(michi).veterinario(empleado).estado("Agendada")
+                citas.save(Cita.builder().mascota(michi).veterinario(veterinario).estado("Agendada")
                         .fechaHora(LocalDateTime.now().plusDays(3).withNano(0)).motivo("Revisión otitis").build());
 
                 Producto alimento = productos.save(Producto.builder().nombre("Alimento Premium Adulto 15 kg")
@@ -87,8 +87,14 @@ public class DatosInicialesConfig {
                 notificaciones.save(Notificacion.builder().usuario(bruno).mensaje("20% de descuento en alimentos")
                         .tipo("Promoción").fecha(LocalDateTime.now()).leida(false).build());
 
-                LOG.info("Datos de demostración cargados: gerente={}, empleado={}, clientes={},{}",
-                        gerente.getId(), empleado.getId(), ana.getId(), bruno.getId());
+                // Mascotas sin historial clínico (ids 3 y 4): se pueden eliminar sin perder datos clínicos
+                mascotas.save(Mascota.builder().nombre("Kira").especie("Gato").raza("Siamés")
+                        .fechaNacimiento(LocalDate.of(2023, 5, 20)).sexo("H").propietario(ana).build());
+                mascotas.save(Mascota.builder().nombre("Rocky").especie("Perro").raza("Beagle")
+                        .fechaNacimiento(LocalDate.of(2022, 11, 2)).sexo("M").propietario(bruno).build());
+
+                LOG.info("Datos de demostración cargados: admin={}, veterinario={}, clientes={},{}",
+                        admin.getId(), veterinario.getId(), ana.getId(), bruno.getId());
             }
         };
     }

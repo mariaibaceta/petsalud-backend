@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ExpedienteMedicoRepository extends JpaRepository<ExpedienteMedico, Long> {
     List<ExpedienteMedico> findByMascotaId(Long mascotaId);
+    boolean existsByMascotaId(Long mascotaId);
     boolean existsByIdAndMascotaPropietarioId(Long id, Long propietarioId);
 }

@@ -1,12 +1,14 @@
 package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
+import com.petsalud.backendpetsalud.exception.ReglaNegocioException;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.repository.CitaRepository;
+import com.petsalud.backendpetsalud.repository.ExpedienteMedicoRepository;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.MascotaService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,11 +17,18 @@ import java.util.Optional;
 @Service
 public class MascotaServiceImpl implements MascotaService {
 
-    @Autowired
-    private MascotaRepository mascotaRepository;
+    private final MascotaRepository mascotaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final CitaRepository citaRepository;
+    private final ExpedienteMedicoRepository expedienteMedicoRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    public MascotaServiceImpl(MascotaRepository mascotaRepository, UsuarioRepository usuarioRepository,
+                              CitaRepository citaRepository, ExpedienteMedicoRepository expedienteMedicoRepository) {
+        this.mascotaRepository = mascotaRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.citaRepository = citaRepository;
+        this.expedienteMedicoRepository = expedienteMedicoRepository;
+    }
 
     @Override
     public Mascota registrarMascota(Mascota mascota, Long propietarioId) {
@@ -51,6 +60,10 @@ public class MascotaServiceImpl implements MascotaService {
     public void eliminarMascota(Long id) {
         if (!mascotaRepository.existsById(id)) {
             throw new RecursoNoEncontradoException("Mascota no encontrada");
+        }
+        // D5: el historial clínico se conserva; una mascota con citas o expedientes no se elimina
+        if (citaRepository.existsByMascotaId(id) || expedienteMedicoRepository.existsByMascotaId(id)) {
+            throw new ReglaNegocioException("No se puede eliminar una mascota con historial clínico (citas o expedientes)");
         }
         mascotaRepository.deleteById(id);
     }

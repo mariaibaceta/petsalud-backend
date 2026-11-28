@@ -36,7 +36,7 @@ class LongitudCamposTest extends PruebaIntegracionBase {
     @Test
     @DisplayName("Textos del largo máximo permitido (300 y 500 caracteres) se guardan completos: 201")
     void largoMaximoSeGuarda() throws Exception {
-        mvc.perform(post("/api/expedientes").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/expedientes").header("Authorization", bearer(VETERINARIO))
                         .param("mascotaId", "1").param("veterinarioId", "2")
                         .contentType(MediaType.APPLICATION_JSON).content(expediente(500)))
                 .andExpect(status().isCreated())
@@ -48,11 +48,11 @@ class LongitudCamposTest extends PruebaIntegracionBase {
                         .param("fechaHora", "2030-03-01T10:00:00").param("motivo", texto(300)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.motivo", hasLength(300)));
-        mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
                         .contentType(MediaType.APPLICATION_JSON).content(notificacion(300)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.mensaje", hasLength(300)));
-        mvc.perform(post("/api/productos").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/productos").header("Authorization", bearer(VETERINARIO))
                         .contentType(MediaType.APPLICATION_JSON).content(producto(300)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.descripcion", hasLength(300)));
@@ -61,7 +61,7 @@ class LongitudCamposTest extends PruebaIntegracionBase {
     @Test
     @DisplayName("Textos que superan el máximo (301 y 501 caracteres) se rechazan por validación: 400")
     void sobreElMaximoResponde400() throws Exception {
-        mvc.perform(post("/api/expedientes").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/expedientes").header("Authorization", bearer(VETERINARIO))
                         .param("mascotaId", "1").param("veterinarioId", "2")
                         .contentType(MediaType.APPLICATION_JSON).content(expediente(501)))
                 .andExpect(status().isBadRequest());
@@ -69,10 +69,10 @@ class LongitudCamposTest extends PruebaIntegracionBase {
                         .param("mascotaId", "1").param("veterinarioId", "2")
                         .param("fechaHora", "2030-03-01T10:00:00").param("motivo", texto(301)))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
                         .contentType(MediaType.APPLICATION_JSON).content(notificacion(301)))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/productos").header("Authorization", bearer(EMPLEADO))
+        mvc.perform(post("/api/productos").header("Authorization", bearer(VETERINARIO))
                         .contentType(MediaType.APPLICATION_JSON).content(producto(301)))
                 .andExpect(status().isBadRequest());
     }

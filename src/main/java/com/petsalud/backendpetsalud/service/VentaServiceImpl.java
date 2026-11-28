@@ -8,7 +8,6 @@ import com.petsalud.backendpetsalud.exception.ReglaNegocioException;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.repository.VentaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,17 +24,18 @@ import java.util.stream.Collectors;
 @Service
 public class VentaServiceImpl implements VentaService {
 
-    @Autowired
-    private VentaRepository ventaRepository;
+    private final VentaRepository ventaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final ProductoRepository productoRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private ProductoRepository productoRepository;
+    public VentaServiceImpl(VentaRepository ventaRepository, UsuarioRepository usuarioRepository, ProductoRepository productoRepository) {
+        this.ventaRepository = ventaRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.productoRepository = productoRepository;
+    }
 
     /**
-     * Transaccional: si un producto no tiene stock, no se descuenta stock de ningún otro (atomicidad).
+     * Valida el stock de todas las líneas antes de descontar; además es transaccional (atomicidad en la BD).
      * Un ID repetido en la lista significa varias unidades del mismo producto.
      */
     @Override
@@ -52,16 +52,21 @@ public class VentaServiceImpl implements VentaService {
             throw new RecursoNoEncontradoException("Algunos productos no fueron encontrados");
         }
 
+        // D6: primero se valida el stock de TODAS las líneas; recién entonces se descuenta.
+        // Así una venta rechazada no deja ningún producto modificado (ni en memoria ni en la BD).
+        for (Map.Entry<Long, Long> linea : cantidades.entrySet()) {
+            Producto producto = productos.get(linea.getKey());
+            if (stockDe(producto) < linea.getValue()) {
+                throw new ReglaNegocioException("Stock insuficiente para el producto " + producto.getNombre());
+            }
+        }
+
         BigDecimal total = BigDecimal.ZERO;
         List<Producto> items = new ArrayList<>();
         for (Map.Entry<Long, Long> linea : cantidades.entrySet()) {
             Producto producto = productos.get(linea.getKey());
             int cantidad = linea.getValue().intValue();
-            int stock = producto.getStock() == null ? 0 : producto.getStock();
-            if (stock < cantidad) {
-                throw new ReglaNegocioException("Stock insuficiente para el producto " + producto.getNombre());
-            }
-            producto.setStock(stock - cantidad);
+            producto.setStock(stockDe(producto) - cantidad);
             total = total.add(producto.getPrecio().multiply(BigDecimal.valueOf(cantidad)));
             for (int i = 0; i < cantidad; i++) {
                 items.add(producto);
@@ -76,6 +81,10 @@ public class VentaServiceImpl implements VentaService {
                 .build();
 
         return ventaRepository.save(venta);
+    }
+
+    private static int stockDe(Producto producto) {
+        return producto.getStock() == null ? 0 : producto.getStock();
     }
 
     @Override
