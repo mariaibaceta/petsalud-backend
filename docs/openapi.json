@@ -1,0 +1,4172 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "contact" : {
+      "name" : "María Ibaceta Jofre",
+      "url" : "https://github.com/mariaibaceta/petsalud-backend"
+    },
+    "description" : "Backend REST de Clínica PetSalud: usuarios, mascotas, citas, expedientes médicos, productos, ventas, recompensas y notificaciones.\n\n**Autenticación:** obtenga un token en `POST /api/auth/login`, pulse **Authorize** y péguelo. Roles: CLIENTE (solo sus propios datos), VETERINARIO y ADMIN.\n\n**Navegación (HATEOAS):** las respuestas usan el formato HAL. `_links` contiene los enlaces que el usuario autenticado puede usar, según su rol y el estado del recurso; `_embedded`, los elementos de una colección (no aparece si está vacía). `GET /api` es el punto de entrada. En los enlaces de acción, `title` indica el método HTTP.\n\n**403 y 404:** para un CLIENTE, un recurso ajeno y uno inexistente responden igual (403), para no revelar qué identificadores existen.",
+    "title" : "API Clínica PetSalud",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Entorno local"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "description" : "Punto de entrada: enlaces disponibles según el rol",
+    "name" : "Índice"
+  }, {
+    "description" : "Inicio de sesión y emisión del JWT",
+    "name" : "Autenticación"
+  }, {
+    "description" : "Registro, perfil y administración de usuarios y roles",
+    "name" : "Usuarios"
+  }, {
+    "description" : "Información de las mascotas",
+    "name" : "Mascotas"
+  }, {
+    "description" : "Agendamiento y seguimiento de citas",
+    "name" : "Citas"
+  }, {
+    "description" : "Diagnósticos, tratamientos y observaciones",
+    "name" : "Expedientes médicos"
+  }, {
+    "description" : "Administración de los productos a la venta",
+    "name" : "Productos"
+  }, {
+    "description" : "Registro de ventas y su detalle",
+    "name" : "Ventas"
+  }, {
+    "description" : "Puntos acumulados, canjes y saldo",
+    "name" : "Recompensas"
+  }, {
+    "description" : "Avisos personalizados para los usuarios",
+    "name" : "Notificaciones"
+  } ],
+  "paths" : {
+    "/api" : {
+      "get" : {
+        "description" : "Enlaces a las colecciones y recursos que el usuario autenticado puede usar. Cambian según el rol.",
+        "operationId" : "obtenerIndice",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelIndiceResponse"
+                }
+              }
+            },
+            "description" : "Enlaces disponibles"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Punto de entrada de la API",
+        "tags" : [ "Índice" ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "description" : "Endpoint público. Devuelve un JWT y enlaces al perfil y al punto de entrada. 5 intentos fallidos por correo, o 20 por IP, bloquean el acceso 15 minutos.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelLoginResponse"
+                }
+              }
+            },
+            "description" : "Sesión iniciada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/CredencialesInvalidas"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/DemasiadosIntentos"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Iniciar sesión",
+        "tags" : [ "Autenticación" ]
+      }
+    },
+    "/api/citas" : {
+      "get" : {
+        "description" : "Listado paginado de todas las citas. Solo VETERINARIO y ADMIN. Se puede ordenar por id, fechaHora o estado.",
+        "operationId" : "listarCitas",
+        "parameters" : [ {
+          "description" : "Número de página, desde 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Elementos por página (máximo 100)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Orden: campo,asc o campo,desc. Los campos permitidos están en la descripción del endpoint",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ "id,ASC" ],
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelEntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Página de citas"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar todas las citas",
+        "tags" : [ "Citas" ]
+      },
+      "post" : {
+        "description" : "Crea una cita en estado Agendada. Un CLIENTE solo agenda para sus mascotas; el personal, para cualquiera. Cada cita dura 30 minutos y no puede superponerse con otra del mismo veterinario.",
+        "operationId" : "agendarCita",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CitaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Cita agendada",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Agendar una cita",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/citas/entre-fechas" : {
+      "get" : {
+        "description" : "Citas cuya fecha y hora está dentro del rango. Solo VETERINARIO y ADMIN.",
+        "operationId" : "listarCitasEntreFechas",
+        "parameters" : [ {
+          "description" : "Inicio del rango (ISO 8601)",
+          "example" : "2026-01-01T00:00:00",
+          "in" : "query",
+          "name" : "inicio",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time-local"
+          }
+        }, {
+          "description" : "Fin del rango (ISO 8601)",
+          "example" : "2030-12-31T23:59:59",
+          "in" : "query",
+          "name" : "fin",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time-local"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Citas del rango"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las citas entre dos fechas",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/citas/mascota/{mascotaId}" : {
+      "get" : {
+        "description" : "Todas las citas de la mascota, en cualquier estado. Un CLIENTE solo consulta sus mascotas.",
+        "operationId" : "listarCitasPorMascota",
+        "parameters" : [ {
+          "description" : "Identificador de la mascota",
+          "example" : 1,
+          "in" : "path",
+          "name" : "mascotaId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Citas de la mascota"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las citas de una mascota",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}" : {
+      "get" : {
+        "description" : "Agenda del veterinario indicado. Solo VETERINARIO y ADMIN.",
+        "operationId" : "listarCitasPorVeterinario",
+        "parameters" : [ {
+          "description" : "Identificador del veterinario",
+          "example" : 2,
+          "in" : "path",
+          "name" : "veterinarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Citas del veterinario"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las citas de un veterinario",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/citas/{id}" : {
+      "delete" : {
+        "description" : "Cambia el estado a Cancelada y devuelve la cita: no la borra, para conservar el historial. Un CLIENTE solo cancela las citas de sus mascotas.",
+        "operationId" : "cancelarCita",
+        "parameters" : [ {
+          "description" : "Identificador de la cita",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Cita cancelada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Cancelar una cita",
+        "tags" : [ "Citas" ]
+      },
+      "get" : {
+        "description" : "Devuelve la cita con enlaces a su mascota, a los expedientes de la mascota y a las acciones posibles. Un CLIENTE solo ve las citas de sus mascotas.",
+        "operationId" : "obtenerCitaPorId",
+        "parameters" : [ {
+          "description" : "Identificador de la cita",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Cita encontrada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar una cita",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/citas/{id}/estado" : {
+      "put" : {
+        "description" : "Pasa una cita Agendada a Completada o Cancelada, que son estados finales. Solo VETERINARIO y ADMIN.",
+        "operationId" : "actualizarEstadoCita",
+        "parameters" : [ {
+          "description" : "Identificador de la cita",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "Nuevo estado: Completada o Cancelada",
+          "example" : "Completada",
+          "in" : "query",
+          "name" : "estado",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(Completada|Cancelada)$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            },
+            "description" : "Cita actualizada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Cambiar el estado de una cita",
+        "tags" : [ "Citas" ]
+      }
+    },
+    "/api/expedientes" : {
+      "get" : {
+        "description" : "Listado paginado de todos los expedientes. Solo VETERINARIO y ADMIN. Se puede ordenar por id o fecha.",
+        "operationId" : "listarRegistros",
+        "parameters" : [ {
+          "description" : "Número de página, desde 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Elementos por página (máximo 100)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Orden: campo,asc o campo,desc. Los campos permitidos están en la descripción del endpoint",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ "id,ASC" ],
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelEntityModelExpedienteResponse"
+                }
+              }
+            },
+            "description" : "Página de expedientes"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar todos los expedientes",
+        "tags" : [ "Expedientes médicos" ]
+      },
+      "post" : {
+        "description" : "Agrega un registro clínico a la mascota. Un VETERINARIO registra a su propio nombre y puede omitir veterinarioId; un ADMIN debe indicar un usuario con rol VETERINARIO.",
+        "operationId" : "agregarRegistro",
+        "parameters" : [ {
+          "description" : "Mascota atendida",
+          "example" : 1,
+          "in" : "query",
+          "name" : "mascotaId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "Veterinario responsable (obligatorio para ADMIN)",
+          "example" : 2,
+          "in" : "query",
+          "name" : "veterinarioId",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpedienteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelExpedienteResponse"
+                }
+              }
+            },
+            "description" : "Expediente registrado",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Registrar un expediente",
+        "tags" : [ "Expedientes médicos" ]
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}" : {
+      "get" : {
+        "description" : "Historial clínico de la mascota. Un CLIENTE solo consulta sus mascotas.",
+        "operationId" : "listarRegistrosPorMascota",
+        "parameters" : [ {
+          "description" : "Identificador de la mascota",
+          "example" : 1,
+          "in" : "path",
+          "name" : "mascotaId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelExpedienteResponse"
+                }
+              }
+            },
+            "description" : "Expedientes de la mascota"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los expedientes de una mascota",
+        "tags" : [ "Expedientes médicos" ]
+      }
+    },
+    "/api/expedientes/{id}" : {
+      "delete" : {
+        "description" : "Elimina el registro clínico de forma definitiva. Solo ADMIN.",
+        "operationId" : "eliminarRegistro",
+        "parameters" : [ {
+          "description" : "Identificador del expediente",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Expediente eliminado, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar un expediente",
+        "tags" : [ "Expedientes médicos" ]
+      },
+      "get" : {
+        "description" : "Devuelve el expediente con enlaces a la mascota y a su historial. Un CLIENTE solo ve los expedientes de sus mascotas.",
+        "operationId" : "obtenerRegistroPorId",
+        "parameters" : [ {
+          "description" : "Identificador del expediente",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelExpedienteResponse"
+                }
+              }
+            },
+            "description" : "Expediente encontrado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar un expediente",
+        "tags" : [ "Expedientes médicos" ]
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}" : {
+      "get" : {
+        "description" : "Mascotas del usuario indicado. Un CLIENTE solo consulta las suyas.",
+        "operationId" : "listarMascotasPorPropietario",
+        "parameters" : [ {
+          "description" : "Usuario dueño de las mascotas",
+          "example" : 3,
+          "in" : "path",
+          "name" : "propietarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelMascotaResponse"
+                }
+              }
+            },
+            "description" : "Mascotas del propietario"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las mascotas de un propietario",
+        "tags" : [ "Mascotas" ]
+      },
+      "post" : {
+        "description" : "Crea una mascota para el propietario indicado. Un CLIENTE solo registra mascotas propias.",
+        "operationId" : "registrarMascota",
+        "parameters" : [ {
+          "description" : "Usuario dueño de la mascota",
+          "example" : 3,
+          "in" : "path",
+          "name" : "propietarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MascotaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelMascotaResponse"
+                }
+              }
+            },
+            "description" : "Mascota registrada",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Registrar una mascota",
+        "tags" : [ "Mascotas" ]
+      }
+    },
+    "/api/mascotas/{id}" : {
+      "delete" : {
+        "description" : "Solo si no tiene citas ni expedientes; con historial clínico responde 400. Puede hacerlo un ADMIN o el dueño.",
+        "operationId" : "eliminarMascota",
+        "parameters" : [ {
+          "description" : "Identificador de la mascota",
+          "example" : 3,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Mascota eliminada, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar una mascota",
+        "tags" : [ "Mascotas" ]
+      },
+      "get" : {
+        "description" : "Devuelve la mascota con enlaces a su dueño, sus citas y sus expedientes. Un CLIENTE solo ve sus mascotas.",
+        "operationId" : "obtenerMascotaPorId",
+        "parameters" : [ {
+          "description" : "Identificador de la mascota",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelMascotaResponse"
+                }
+              }
+            },
+            "description" : "Mascota encontrada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar una mascota",
+        "tags" : [ "Mascotas" ]
+      },
+      "put" : {
+        "description" : "Reemplaza los datos de la mascota; el propietario no cambia. Un CLIENTE solo actualiza las suyas.",
+        "operationId" : "actualizarMascota",
+        "parameters" : [ {
+          "description" : "Identificador de la mascota",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MascotaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelMascotaResponse"
+                }
+              }
+            },
+            "description" : "Mascota actualizada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Actualizar una mascota",
+        "tags" : [ "Mascotas" ]
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}" : {
+      "get" : {
+        "description" : "Leídas y no leídas. Un CLIENTE solo consulta las suyas.",
+        "operationId" : "listarNotificacionesPorUsuario",
+        "parameters" : [ {
+          "description" : "Usuario destinatario",
+          "example" : 3,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelNotificacionResponse"
+                }
+              }
+            },
+            "description" : "Notificaciones del usuario"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las notificaciones de un usuario",
+        "tags" : [ "Notificaciones" ]
+      },
+      "post" : {
+        "description" : "Crea una notificación no leída para el usuario. Solo VETERINARIO y ADMIN.",
+        "operationId" : "enviarNotificacion",
+        "parameters" : [ {
+          "description" : "Usuario destinatario",
+          "example" : 3,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificacionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelNotificacionResponse"
+                }
+              }
+            },
+            "description" : "Notificación enviada",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Enviar una notificación",
+        "tags" : [ "Notificaciones" ]
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas" : {
+      "get" : {
+        "description" : "Un CLIENTE solo consulta las suyas.",
+        "operationId" : "listarNotificacionesNoLeidas",
+        "parameters" : [ {
+          "description" : "Usuario destinatario",
+          "example" : 3,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelNotificacionResponse"
+                }
+              }
+            },
+            "description" : "Notificaciones no leídas"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las notificaciones no leídas de un usuario",
+        "tags" : [ "Notificaciones" ]
+      }
+    },
+    "/api/notificaciones/{id}" : {
+      "delete" : {
+        "description" : "Puede hacerlo el destinatario o un ADMIN.",
+        "operationId" : "eliminarNotificacion",
+        "parameters" : [ {
+          "description" : "Identificador de la notificación",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Notificación eliminada, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar una notificación",
+        "tags" : [ "Notificaciones" ]
+      },
+      "get" : {
+        "description" : "Un CLIENTE solo ve las suyas.",
+        "operationId" : "obtenerNotificacionPorId",
+        "parameters" : [ {
+          "description" : "Identificador de la notificación",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelNotificacionResponse"
+                }
+              }
+            },
+            "description" : "Notificación encontrada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar una notificación",
+        "tags" : [ "Notificaciones" ]
+      }
+    },
+    "/api/notificaciones/{id}/leida" : {
+      "put" : {
+        "description" : "Devuelve la notificación actualizada. Puede hacerlo el destinatario o un ADMIN.",
+        "operationId" : "marcarComoLeida",
+        "parameters" : [ {
+          "description" : "Identificador de la notificación",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelNotificacionResponse"
+                }
+              }
+            },
+            "description" : "Notificación marcada como leída"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Marcar una notificación como leída",
+        "tags" : [ "Notificaciones" ]
+      }
+    },
+    "/api/productos" : {
+      "get" : {
+        "description" : "Catálogo completo, para cualquier usuario autenticado.",
+        "operationId" : "listarProductos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Catálogo de productos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los productos",
+        "tags" : [ "Productos" ]
+      },
+      "post" : {
+        "description" : "Crea un producto con nombre único. Solo VETERINARIO y ADMIN.",
+        "operationId" : "agregarProducto",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Producto creado",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Agregar un producto",
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/productos/categoria" : {
+      "get" : {
+        "description" : "Coincidencia exacta con el nombre de la categoría, para cualquier usuario autenticado.",
+        "operationId" : "listarProductosPorCategoria",
+        "parameters" : [ {
+          "description" : "Nombre de la categoría",
+          "example" : "Juguetes",
+          "in" : "query",
+          "name" : "categoria",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Productos de la categoría"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los productos de una categoría",
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/productos/stock-bajo" : {
+      "get" : {
+        "description" : "Productos con menos unidades que la cantidad indicada. Solo VETERINARIO y ADMIN.",
+        "operationId" : "listarProductosConStockBajo",
+        "parameters" : [ {
+          "description" : "Límite de unidades (no incluido)",
+          "example" : 10,
+          "in" : "query",
+          "name" : "cantidad",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Productos con stock bajo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los productos con stock bajo",
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/productos/{id}" : {
+      "delete" : {
+        "description" : "Solo si no tiene ventas; si las tiene, responde 409. Solo ADMIN.",
+        "operationId" : "eliminarProducto",
+        "parameters" : [ {
+          "description" : "Identificador del producto",
+          "example" : 3,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Producto eliminado, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflicto"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar un producto",
+        "tags" : [ "Productos" ]
+      },
+      "get" : {
+        "description" : "Disponible para cualquier usuario autenticado.",
+        "operationId" : "obtenerProductoPorId",
+        "parameters" : [ {
+          "description" : "Identificador del producto",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Producto encontrado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar un producto",
+        "tags" : [ "Productos" ]
+      },
+      "put" : {
+        "description" : "Reemplaza los datos del producto. Un cambio de precio no altera las ventas anteriores. Solo VETERINARIO y ADMIN.",
+        "operationId" : "actualizarProducto",
+        "parameters" : [ {
+          "description" : "Identificador del producto",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelProductoResponse"
+                }
+              }
+            },
+            "description" : "Producto actualizado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Actualizar un producto",
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}" : {
+      "get" : {
+        "description" : "Acumulaciones y canjes del usuario. Un CLIENTE solo consulta los suyos.",
+        "operationId" : "listarRecompensasPorUsuario",
+        "parameters" : [ {
+          "description" : "Cliente dueño de los puntos",
+          "example" : 4,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelRecompensaResponse"
+                }
+              }
+            },
+            "description" : "Movimientos del cliente"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los movimientos de puntos de un cliente",
+        "tags" : [ "Recompensas" ]
+      },
+      "post" : {
+        "description" : "Registra una acumulación de puntos para el cliente. Solo VETERINARIO y ADMIN.",
+        "operationId" : "agregarRecompensa",
+        "parameters" : [ {
+          "description" : "Cliente que recibe los puntos",
+          "example" : 4,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecompensaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelRecompensaResponse"
+                }
+              }
+            },
+            "description" : "Puntos acumulados",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Acumular puntos",
+        "tags" : [ "Recompensas" ]
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/canjes" : {
+      "post" : {
+        "description" : "Registra un canje y lo descuenta del saldo. Si supera el saldo, responde 400 y no guarda nada. Un CLIENTE solo canjea sus puntos.",
+        "operationId" : "canjearPuntos",
+        "parameters" : [ {
+          "description" : "Cliente que canjea sus puntos",
+          "example" : 4,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecompensaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelRecompensaResponse"
+                }
+              }
+            },
+            "description" : "Puntos canjeados",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Canjear puntos",
+        "tags" : [ "Recompensas" ]
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/saldo" : {
+      "get" : {
+        "description" : "Puntos acumulados, canjeados y disponibles. Un CLIENTE solo consulta su saldo.",
+        "operationId" : "obtenerSaldo",
+        "parameters" : [ {
+          "description" : "Cliente dueño de los puntos",
+          "example" : 4,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelSaldoResponse"
+                }
+              }
+            },
+            "description" : "Saldo del cliente"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar el saldo de puntos",
+        "tags" : [ "Recompensas" ]
+      }
+    },
+    "/api/recompensas/{id}" : {
+      "delete" : {
+        "description" : "Elimina una acumulación o un canje registrado por error; el saldo se recalcula. Solo ADMIN.",
+        "operationId" : "eliminarRecompensa",
+        "parameters" : [ {
+          "description" : "Identificador del movimiento",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Movimiento eliminado, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar un movimiento de puntos",
+        "tags" : [ "Recompensas" ]
+      },
+      "get" : {
+        "description" : "Devuelve una acumulación o un canje. Un CLIENTE solo ve sus movimientos.",
+        "operationId" : "obtenerRecompensaPorId",
+        "parameters" : [ {
+          "description" : "Identificador del movimiento",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelRecompensaResponse"
+                }
+              }
+            },
+            "description" : "Movimiento encontrado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar un movimiento de puntos",
+        "tags" : [ "Recompensas" ]
+      }
+    },
+    "/api/usuarios" : {
+      "get" : {
+        "description" : "Todos los usuarios, sin datos sensibles. Solo VETERINARIO y ADMIN.",
+        "operationId" : "listarUsuarios",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelUsuarioResponse"
+                }
+              }
+            },
+            "description" : "Usuarios registrados"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar los usuarios",
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/usuarios/registro" : {
+      "post" : {
+        "description" : "Endpoint público. La cuenta se crea siempre con rol CLIENTE; el correo debe ser único.",
+        "operationId" : "registrarUsuario",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelUsuarioResponse"
+                }
+              }
+            },
+            "description" : "Usuario registrado",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Registrar un cliente",
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/usuarios/{id}" : {
+      "delete" : {
+        "description" : "Solo si no tiene historial: si hay citas, expedientes u otros datos relacionados, responde 409. Solo ADMIN, que no puede eliminarse a sí mismo.",
+        "operationId" : "eliminarUsuario",
+        "parameters" : [ {
+          "description" : "Identificador del usuario",
+          "example" : 4,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Usuario eliminado, sin cuerpo"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflicto"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Eliminar un usuario",
+        "tags" : [ "Usuarios" ]
+      },
+      "get" : {
+        "description" : "Devuelve el perfil con enlaces a sus mascotas, ventas, recompensas y notificaciones. Un CLIENTE solo ve su perfil.",
+        "operationId" : "obtenerUsuarioPorId",
+        "parameters" : [ {
+          "description" : "Identificador del usuario",
+          "example" : 3,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelUsuarioResponse"
+                }
+              }
+            },
+            "description" : "Usuario encontrado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar un usuario",
+        "tags" : [ "Usuarios" ]
+      },
+      "put" : {
+        "description" : "No modifica el correo, la contraseña ni el rol. Puede hacerlo el propio usuario o un ADMIN.",
+        "operationId" : "actualizarUsuario",
+        "parameters" : [ {
+          "description" : "Identificador del usuario",
+          "example" : 3,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelUsuarioResponse"
+                }
+              }
+            },
+            "description" : "Usuario actualizado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Actualizar los datos personales",
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/usuarios/{id}/rol" : {
+      "put" : {
+        "description" : "Cambia el rol del usuario. Solo ADMIN, que no puede modificar el suyo.",
+        "operationId" : "cambiarRol",
+        "parameters" : [ {
+          "description" : "Identificador del usuario",
+          "example" : 4,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioRolRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelUsuarioResponse"
+                }
+              }
+            },
+            "description" : "Rol actualizado"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Asignar un rol",
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/ventas" : {
+      "get" : {
+        "description" : "Reporte comercial paginado. Solo ADMIN. Se puede ordenar por id, fecha o total.",
+        "operationId" : "listarTodasLasVentas",
+        "parameters" : [ {
+          "description" : "Número de página, desde 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Elementos por página (máximo 100)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Orden: campo,asc o campo,desc. Los campos permitidos están en la descripción del endpoint",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ "id,ASC" ],
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelEntityModelVentaResponse"
+                }
+              }
+            },
+            "description" : "Página de ventas"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar todas las ventas",
+        "tags" : [ "Ventas" ]
+      },
+      "post" : {
+        "description" : "Recibe la lista de identificadores de productos; un identificador repetido cuenta como una unidad más. Valida el stock de todas las líneas antes de descontar y guarda el precio vigente. Un CLIENTE solo compra a su nombre.",
+        "operationId" : "realizarVenta",
+        "parameters" : [ {
+          "description" : "Cliente que compra",
+          "example" : 4,
+          "in" : "query",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "example" : [ 1, 2, 2 ],
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              }
+            }
+          },
+          "description" : "Identificadores de los productos (máximo 50). El ejemplo compra 1 unidad del producto 1 y 2 del producto 2",
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelVentaResponse"
+                }
+              }
+            },
+            "description" : "Venta registrada",
+            "headers" : {
+              "Location" : {
+                "description" : "URI del recurso creado",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/TipoNoSoportado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Registrar una venta",
+        "tags" : [ "Ventas" ]
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}" : {
+      "get" : {
+        "description" : "Historial de compras del usuario. Un CLIENTE solo consulta las suyas.",
+        "operationId" : "listarVentasPorUsuario",
+        "parameters" : [ {
+          "description" : "Cliente que compró",
+          "example" : 4,
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CollectionModelEntityModelVentaResponse"
+                }
+              }
+            },
+            "description" : "Ventas del cliente"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Listar las ventas de un cliente",
+        "tags" : [ "Ventas" ]
+      }
+    },
+    "/api/ventas/{id}" : {
+      "get" : {
+        "description" : "Devuelve la venta con su detalle; cada línea enlaza a su producto. Un CLIENTE solo ve sus compras.",
+        "operationId" : "obtenerVentaPorId",
+        "parameters" : [ {
+          "description" : "Identificador de la venta",
+          "example" : 1,
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityModelVentaResponse"
+                }
+              }
+            },
+            "description" : "Venta encontrada"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/DatosInvalidos"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/AccesoDenegado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErrorInterno"
+          }
+        },
+        "summary" : "Consultar una venta",
+        "tags" : [ "Ventas" ]
+      }
+    }
+  },
+  "components" : {
+    "responses" : {
+      "AccesoDenegado" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Forbidden",
+              "mensaje" : "No tiene permisos para acceder a este recurso",
+              "ruta" : "/api/...",
+              "status" : 403,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "El rol no lo permite, o el recurso no existe o no pertenece al CLIENTE"
+      },
+      "Conflicto" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Conflict",
+              "mensaje" : "La operación entra en conflicto con datos relacionados",
+              "ruta" : "/api/...",
+              "status" : 409,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "El recurso tiene datos relacionados y no se puede eliminar"
+      },
+      "CredencialesInvalidas" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Unauthorized",
+              "mensaje" : "Credenciales inválidas",
+              "ruta" : "/api/...",
+              "status" : 401,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "Correo o contraseña incorrectos"
+      },
+      "DatosInvalidos" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Bad Request",
+              "mensaje" : "Datos de entrada inválidos",
+              "ruta" : "/api/...",
+              "status" : 400,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "Datos inválidos o regla de negocio incumplida"
+      },
+      "DemasiadosIntentos" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Too Many Requests",
+              "mensaje" : "Demasiados intentos fallidos. Intente nuevamente más tarde.",
+              "ruta" : "/api/...",
+              "status" : 429,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "Bloqueo temporal por intentos fallidos",
+        "headers" : {
+          "Retry-After" : {
+            "description" : "Segundos hasta poder reintentar",
+            "schema" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "ErrorInterno" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Internal Server Error",
+              "mensaje" : "Error interno. Contacte al administrador.",
+              "ruta" : "/api/...",
+              "status" : 500,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "Error inesperado, sin detalles internos"
+      },
+      "NoAutenticado" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Unauthorized",
+              "mensaje" : "Token inválido o expirado",
+              "ruta" : "/api/...",
+              "status" : 401,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "Falta el token, o es inválido o expiró"
+      },
+      "NoEncontrado" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Not Found",
+              "mensaje" : "Recurso no encontrado",
+              "ruta" : "/api/...",
+              "status" : 404,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "El recurso no existe"
+      },
+      "TipoNoSoportado" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "error" : "Unsupported Media Type",
+              "mensaje" : "Content-Type no soportado (use application/json)",
+              "ruta" : "/api/...",
+              "status" : 415,
+              "timestamp" : "2026-12-14T12:00:00Z"
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorRespuesta"
+            }
+          }
+        },
+        "description" : "El cuerpo debe ser application/json"
+      }
+    },
+    "schemas" : {
+      "ActualizarUsuarioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "apellido" : {
+            "type" : "string",
+            "description" : "Apellido (opcional)",
+            "example" : "Pérez",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "direccion" : {
+            "type" : "string",
+            "description" : "Dirección (opcional)",
+            "example" : "Santiago",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Ana",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "telefono" : {
+            "type" : "string",
+            "description" : "Teléfono: dígitos, espacios y + (opcional)",
+            "example" : "+56900000000",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[+0-9 ]*$"
+          }
+        },
+        "required" : [ "nombre" ]
+      },
+      "CambioRolRequest" : {
+        "type" : "object",
+        "properties" : {
+          "rol" : {
+            "type" : "string",
+            "description" : "Nuevo rol del usuario",
+            "enum" : [ "CLIENTE", "VETERINARIO", "ADMIN" ],
+            "example" : "VETERINARIO"
+          }
+        },
+        "required" : [ "rol" ]
+      },
+      "CitaRequest" : {
+        "type" : "object",
+        "description" : "Datos para agendar una cita",
+        "properties" : {
+          "fechaHora" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha y hora futuras (ISO 8601)",
+            "example" : "2030-01-15T10:00:00"
+          },
+          "mascotaId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Mascota que se atenderá. Un CLIENTE solo puede indicar una suya",
+            "example" : 1,
+            "exclusiveMinimum" : 0
+          },
+          "motivo" : {
+            "type" : "string",
+            "description" : "Motivo de la consulta, sin HTML",
+            "example" : "Control general",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "veterinarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Usuario con rol VETERINARIO",
+            "example" : 2,
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "fechaHora", "mascotaId", "motivo", "veterinarioId" ]
+      },
+      "CollectionModelEntityModelCitaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "citas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "citas" : {
+                "href" : "http://localhost:8080/api/citas"
+              },
+              "crear" : {
+                "href" : "http://localhost:8080/api/citas"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/citas/mascota/1"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelExpedienteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "expedientes" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelExpedienteResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/expedientes?mascotaId=1{&veterinarioId}"
+              },
+              "expedientes" : {
+                "href" : "http://localhost:8080/api/expedientes"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/expedientes/mascota/1"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelMascotaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "mascotas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelMascotaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/mascotas/propietario/3"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/mascotas/propietario/3"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelNotificacionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "notificaciones" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelNotificacionResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/3"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/3"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelProductoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "productos" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelProductoResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/productos"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/productos"
+              },
+              "stock-bajo" : {
+                "href" : "http://localhost:8080/api/productos/stock-bajo?cantidad=10"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelRecompensaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "recompensas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelRecompensaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4"
+              },
+              "saldo" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4/saldo"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelUsuarioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "usuarios" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelUsuarioResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "self" : {
+                "href" : "http://localhost:8080/api/usuarios"
+              }
+            }
+          }
+        }
+      },
+      "CollectionModelEntityModelVentaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "ventas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelVentaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "crear" : {
+                "href" : "http://localhost:8080/api/ventas?usuarioId=4"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/ventas/usuario/4"
+              }
+            }
+          }
+        }
+      },
+      "EntityModelCitaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "cancelar" : {
+                "href" : "http://localhost:8080/api/citas/1"
+              },
+              "citas" : {
+                "href" : "http://localhost:8080/api/citas"
+              },
+              "citas-mascota" : {
+                "href" : "http://localhost:8080/api/citas/mascota/1"
+              },
+              "completar" : {
+                "href" : "http://localhost:8080/api/citas/1/estado?estado=Completada"
+              },
+              "expedientes-mascota" : {
+                "href" : "http://localhost:8080/api/expedientes/mascota/1"
+              },
+              "mascota" : {
+                "href" : "http://localhost:8080/api/mascotas/1"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/citas/1"
+              },
+              "veterinario" : {
+                "href" : "http://localhost:8080/api/usuarios/2"
+              }
+            }
+          },
+          "estado" : {
+            "type" : "string",
+            "description" : "Estado: Agendada, Completada o Cancelada",
+            "example" : "Agendada"
+          },
+          "fechaHora" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha y hora de la cita",
+            "example" : "2030-01-15T10:00:00"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador de la cita",
+            "example" : 1
+          },
+          "mascotaId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Mascota que se atiende",
+            "example" : 1
+          },
+          "mascotaNombre" : {
+            "type" : "string",
+            "description" : "Nombre de la mascota",
+            "example" : "Luna"
+          },
+          "motivo" : {
+            "type" : "string",
+            "description" : "Motivo de la consulta",
+            "example" : "Control general"
+          },
+          "veterinarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Veterinario que atiende",
+            "example" : 2
+          },
+          "veterinarioNombre" : {
+            "type" : "string",
+            "description" : "Nombre del veterinario",
+            "example" : "Víctor Soto"
+          }
+        }
+      },
+      "EntityModelDetalleVentaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "producto" : {
+                "href" : "http://localhost:8080/api/productos/1"
+              }
+            }
+          },
+          "cantidad" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Unidades vendidas",
+            "example" : 2
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre del producto",
+            "example" : "Alimento Premium Adulto 15 kg"
+          },
+          "precioUnitario" : {
+            "type" : "number",
+            "description" : "Precio unitario al momento de la compra",
+            "example" : 45990
+          },
+          "productoId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Producto vendido",
+            "example" : 1
+          },
+          "subtotal" : {
+            "type" : "number",
+            "description" : "Cantidad por precio unitario",
+            "example" : 91980
+          }
+        }
+      },
+      "EntityModelExpedienteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "citas-mascota" : {
+                "href" : "http://localhost:8080/api/citas/mascota/1"
+              },
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/expedientes/1"
+              },
+              "expedientes" : {
+                "href" : "http://localhost:8080/api/expedientes"
+              },
+              "expedientes-mascota" : {
+                "href" : "http://localhost:8080/api/expedientes/mascota/1"
+              },
+              "mascota" : {
+                "href" : "http://localhost:8080/api/mascotas/1"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/expedientes/1"
+              },
+              "veterinario" : {
+                "href" : "http://localhost:8080/api/usuarios/2"
+              }
+            }
+          },
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Descripción de la atención",
+            "example" : "Vacunación anual"
+          },
+          "diagnostico" : {
+            "type" : "string",
+            "description" : "Diagnóstico",
+            "example" : "Sano"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha del registro, asignada por el servidor",
+            "example" : "2026-11-14T09:30:00"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador del expediente",
+            "example" : 1
+          },
+          "mascotaId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Mascota atendida",
+            "example" : 1
+          },
+          "observaciones" : {
+            "type" : "string",
+            "description" : "Observaciones adicionales",
+            "example" : "Repetir el control en un año"
+          },
+          "tratamiento" : {
+            "type" : "string",
+            "description" : "Tratamiento indicado",
+            "example" : "Vacuna óctuple"
+          },
+          "veterinarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Veterinario responsable",
+            "example" : 2
+          }
+        }
+      },
+      "EntityModelIndiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "citas" : {
+                "href" : "http://localhost:8080/api/citas"
+              },
+              "expedientes" : {
+                "href" : "http://localhost:8080/api/expedientes"
+              },
+              "notificaciones-usuario" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/1"
+              },
+              "productos" : {
+                "href" : "http://localhost:8080/api/productos"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api"
+              },
+              "stock-bajo" : {
+                "href" : "http://localhost:8080/api/productos/stock-bajo?cantidad=10"
+              },
+              "usuario" : {
+                "href" : "http://localhost:8080/api/usuarios/1"
+              },
+              "usuarios" : {
+                "href" : "http://localhost:8080/api/usuarios"
+              },
+              "ventas" : {
+                "href" : "http://localhost:8080/api/ventas"
+              }
+            }
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre de la API",
+            "example" : "API Clínica PetSalud"
+          },
+          "rol" : {
+            "type" : "string",
+            "description" : "Rol del usuario autenticado",
+            "enum" : [ "CLIENTE", "VETERINARIO", "ADMIN" ],
+            "example" : "CLIENTE"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Usuario autenticado",
+            "example" : 3
+          }
+        }
+      },
+      "EntityModelLoginResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "api" : {
+                "href" : "http://localhost:8080/api"
+              },
+              "usuario" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              }
+            }
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Correo del usuario",
+            "example" : "ana@cliente.cl"
+          },
+          "expiraEnSegundos" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Vigencia del token en segundos",
+            "example" : 3600
+          },
+          "rol" : {
+            "type" : "string",
+            "description" : "Rol del usuario",
+            "example" : "CLIENTE"
+          },
+          "tipo" : {
+            "type" : "string",
+            "description" : "Tipo de token",
+            "example" : "Bearer"
+          },
+          "token" : {
+            "type" : "string",
+            "description" : "JWT firmado (HS256). Se envía en la cabecera Authorization: Bearer",
+            "example" : "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmFAY2xpZW50ZS5jbCJ9.firma"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador del usuario autenticado",
+            "example" : 3
+          }
+        }
+      },
+      "EntityModelMascotaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "actualizar" : {
+                "href" : "http://localhost:8080/api/mascotas/1"
+              },
+              "agendar-cita" : {
+                "href" : "http://localhost:8080/api/citas"
+              },
+              "citas-mascota" : {
+                "href" : "http://localhost:8080/api/citas/mascota/1"
+              },
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/mascotas/1"
+              },
+              "expedientes-mascota" : {
+                "href" : "http://localhost:8080/api/expedientes/mascota/1"
+              },
+              "mascotas-propietario" : {
+                "href" : "http://localhost:8080/api/mascotas/propietario/3"
+              },
+              "propietario" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/mascotas/1"
+              }
+            }
+          },
+          "especie" : {
+            "type" : "string",
+            "description" : "Especie",
+            "example" : "Perro"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Fecha de nacimiento, no futura",
+            "example" : "2021-03-14"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador de la mascota",
+            "example" : 1
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Luna"
+          },
+          "propietarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Usuario dueño de la mascota",
+            "example" : 3
+          },
+          "raza" : {
+            "type" : "string",
+            "description" : "Raza",
+            "example" : "Quiltro"
+          },
+          "sexo" : {
+            "type" : "string",
+            "description" : "Sexo: M (macho) o H (hembra)",
+            "example" : "H"
+          }
+        }
+      },
+      "EntityModelNotificacionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/notificaciones/1"
+              },
+              "marcar-leida" : {
+                "href" : "http://localhost:8080/api/notificaciones/1/leida"
+              },
+              "no-leidas" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/3/no-leidas"
+              },
+              "notificaciones-usuario" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/3"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/notificaciones/1"
+              },
+              "usuario" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              }
+            }
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha de envío",
+            "example" : "2026-12-14T09:00:00"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador de la notificación",
+            "example" : 1
+          },
+          "leida" : {
+            "type" : "boolean",
+            "description" : "Indica si el usuario ya la leyó",
+            "example" : false
+          },
+          "mensaje" : {
+            "type" : "string",
+            "description" : "Texto de la notificación",
+            "example" : "Recuerde la cita de control de Luna"
+          },
+          "tipo" : {
+            "type" : "string",
+            "description" : "Promoción, Recordatorio, Evento o Adopción",
+            "example" : "Recordatorio"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Usuario destinatario",
+            "example" : 3
+          }
+        }
+      },
+      "EntityModelProductoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "actualizar" : {
+                "href" : "http://localhost:8080/api/productos/2"
+              },
+              "categoria" : {
+                "href" : "http://localhost:8080/api/productos/categoria?categoria=Juguetes"
+              },
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/productos/2"
+              },
+              "productos" : {
+                "href" : "http://localhost:8080/api/productos"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/productos/2"
+              }
+            }
+          },
+          "categoria" : {
+            "type" : "string",
+            "description" : "Categoría",
+            "example" : "Juguetes"
+          },
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Descripción",
+            "example" : "Juguete resistente"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador del producto",
+            "example" : 2
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre del producto",
+            "example" : "Pelota de caucho"
+          },
+          "precio" : {
+            "type" : "number",
+            "description" : "Precio en pesos chilenos",
+            "example" : 3990
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Unidades disponibles",
+            "example" : 50
+          }
+        }
+      },
+      "EntityModelRecompensaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/recompensas/1"
+              },
+              "recompensas-usuario" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4"
+              },
+              "saldo" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4/saldo"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/recompensas/1"
+              },
+              "usuario" : {
+                "href" : "http://localhost:8080/api/usuarios/4"
+              }
+            }
+          },
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Motivo del movimiento",
+            "example" : "Puntos por compra"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha del movimiento",
+            "example" : "2026-12-12T18:00:00"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador del movimiento",
+            "example" : 1
+          },
+          "puntos" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cantidad de puntos (siempre positiva)",
+            "example" : 100
+          },
+          "tipo" : {
+            "type" : "string",
+            "description" : "ACUMULACION suma al saldo; CANJE lo descuenta",
+            "enum" : [ "ACUMULACION", "CANJE" ],
+            "example" : "ACUMULACION"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Cliente dueño de los puntos",
+            "example" : 4
+          }
+        }
+      },
+      "EntityModelSaldoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "canjear" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4/canjes"
+              },
+              "recompensas-usuario" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/4/saldo"
+              },
+              "usuario" : {
+                "href" : "http://localhost:8080/api/usuarios/4"
+              }
+            }
+          },
+          "puntosAcumulados" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Suma de las acumulaciones",
+            "example" : 460
+          },
+          "puntosCanjeados" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Suma de los canjes",
+            "example" : 60
+          },
+          "saldo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Puntos disponibles para canjear",
+            "example" : 400
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Cliente dueño de los puntos",
+            "example" : 4
+          }
+        }
+      },
+      "EntityModelUsuarioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "actualizar" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              },
+              "cambiar-rol" : {
+                "href" : "http://localhost:8080/api/usuarios/3/rol"
+              },
+              "eliminar" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              },
+              "mascotas-propietario" : {
+                "href" : "http://localhost:8080/api/mascotas/propietario/3"
+              },
+              "notificaciones-usuario" : {
+                "href" : "http://localhost:8080/api/notificaciones/usuario/3"
+              },
+              "recompensas-usuario" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/3"
+              },
+              "saldo" : {
+                "href" : "http://localhost:8080/api/recompensas/usuario/3/saldo"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/usuarios/3"
+              },
+              "usuarios" : {
+                "href" : "http://localhost:8080/api/usuarios"
+              },
+              "ventas-cliente" : {
+                "href" : "http://localhost:8080/api/ventas/usuario/3"
+              }
+            }
+          },
+          "apellido" : {
+            "type" : "string",
+            "description" : "Apellido",
+            "example" : "Pérez"
+          },
+          "direccion" : {
+            "type" : "string",
+            "description" : "Dirección",
+            "example" : "Santiago"
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Correo del usuario",
+            "example" : "ana@cliente.cl"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador del usuario",
+            "example" : 3
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Ana"
+          },
+          "rol" : {
+            "type" : "string",
+            "description" : "Rol del usuario",
+            "enum" : [ "CLIENTE", "VETERINARIO", "ADMIN" ],
+            "example" : "CLIENTE"
+          },
+          "telefono" : {
+            "type" : "string",
+            "description" : "Teléfono: dígitos, espacios y +",
+            "example" : "+56900000000"
+          }
+        }
+      },
+      "EntityModelVentaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces HATEOAS. El ejemplo muestra los que ve un ADMIN: varían según el rol y el estado",
+            "example" : {
+              "cliente" : {
+                "href" : "http://localhost:8080/api/usuarios/4"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/ventas/1"
+              },
+              "ventas" : {
+                "href" : "http://localhost:8080/api/ventas"
+              },
+              "ventas-cliente" : {
+                "href" : "http://localhost:8080/api/ventas/usuario/4"
+              }
+            }
+          },
+          "detalle" : {
+            "type" : "array",
+            "description" : "Una línea por producto, cada una con su enlace al producto",
+            "items" : {
+              "$ref" : "#/components/schemas/EntityModelDetalleVentaResponse"
+            }
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time-local",
+            "description" : "Fecha de la venta",
+            "example" : "2026-12-12T18:00:00"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Identificador de la venta",
+            "example" : 1
+          },
+          "total" : {
+            "type" : "number",
+            "description" : "Suma de los subtotales",
+            "example" : 91980
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Cliente que compró",
+            "example" : 4
+          }
+        }
+      },
+      "ErrorRespuesta" : {
+        "type" : "object",
+        "properties" : {
+          "detalles" : {
+            "type" : "array",
+            "description" : "Un mensaje por cada campo inválido (solo en validaciones)",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "error" : {
+            "type" : "string",
+            "description" : "Nombre del código HTTP",
+            "example" : "Bad Request"
+          },
+          "mensaje" : {
+            "type" : "string",
+            "description" : "Explicación del error",
+            "example" : "Datos de entrada inválidos"
+          },
+          "ruta" : {
+            "type" : "string",
+            "description" : "Ruta solicitada",
+            "example" : "/api/citas"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Código HTTP",
+            "example" : 400
+          },
+          "timestamp" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Momento del error (UTC)",
+            "example" : "2026-12-14T12:00:00Z"
+          }
+        }
+      },
+      "ExpedienteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Descripción de la atención",
+            "example" : "Vacunación anual",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "diagnostico" : {
+            "type" : "string",
+            "description" : "Diagnóstico",
+            "example" : "Sano",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "observaciones" : {
+            "type" : "string",
+            "description" : "Observaciones adicionales (opcional)",
+            "example" : "Repetir el control en un año",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "tratamiento" : {
+            "type" : "string",
+            "description" : "Tratamiento indicado (opcional)",
+            "example" : "Vacuna óctuple",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "descripcion", "diagnostico" ]
+      },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "deprecation" : {
+            "type" : "string"
+          },
+          "href" : {
+            "type" : "string"
+          },
+          "hreflang" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "profile" : {
+            "type" : "string"
+          },
+          "templated" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Links" : {
+        "type" : "object",
+        "additionalProperties" : {
+          "$ref" : "#/components/schemas/Link"
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "description" : "Correo del usuario",
+            "example" : "ana@cliente.cl",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "Contraseña",
+            "example" : "MiClave2026",
+            "maxLength" : 72,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "MascotaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "especie" : {
+            "type" : "string",
+            "description" : "Especie",
+            "example" : "Perro",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Fecha de nacimiento, no futura (opcional)",
+            "example" : "2021-03-14"
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Luna",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "raza" : {
+            "type" : "string",
+            "description" : "Raza (opcional)",
+            "example" : "Quiltro",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "sexo" : {
+            "type" : "string",
+            "description" : "Sexo: M (macho) o H (hembra) (opcional)",
+            "example" : "H",
+            "pattern" : "^[MH]$"
+          }
+        },
+        "required" : [ "especie", "nombre" ]
+      },
+      "NotificacionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mensaje" : {
+            "type" : "string",
+            "description" : "Texto de la notificación",
+            "example" : "Recuerde la cita de control de Luna",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "tipo" : {
+            "type" : "string",
+            "description" : "Promoción, Recordatorio, Evento o Adopción",
+            "example" : "Recordatorio",
+            "minLength" : 1,
+            "pattern" : "^(Promoción|Recordatorio|Evento|Adopción)$"
+          }
+        },
+        "required" : [ "mensaje", "tipo" ]
+      },
+      "PageMetadata" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PagedModelEntityModelCitaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "citas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelCitaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces de paginación: first, prev, next y last aparecen cuando corresponden",
+            "example" : {
+              "first" : {
+                "href" : "http://localhost:8080/api/citas?page=0&size=20&sort=id,asc"
+              },
+              "last" : {
+                "href" : "http://localhost:8080/api/citas?page=2&size=20&sort=id,asc"
+              },
+              "next" : {
+                "href" : "http://localhost:8080/api/citas?page=1&size=20&sort=id,asc"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/citas?page=0&size=20&sort=id,asc"
+              }
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageMetadata",
+            "example" : {
+              "number" : 0,
+              "size" : 20,
+              "totalElements" : 45,
+              "totalPages" : 3
+            }
+          }
+        }
+      },
+      "PagedModelEntityModelExpedienteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "expedientes" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelExpedienteResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces de paginación: first, prev, next y last aparecen cuando corresponden",
+            "example" : {
+              "first" : {
+                "href" : "http://localhost:8080/api/expedientes?page=0&size=20&sort=id,asc"
+              },
+              "last" : {
+                "href" : "http://localhost:8080/api/expedientes?page=2&size=20&sort=id,asc"
+              },
+              "next" : {
+                "href" : "http://localhost:8080/api/expedientes?page=1&size=20&sort=id,asc"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/expedientes?page=0&size=20&sort=id,asc"
+              }
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageMetadata",
+            "example" : {
+              "number" : 0,
+              "size" : 20,
+              "totalElements" : 45,
+              "totalPages" : 3
+            }
+          }
+        }
+      },
+      "PagedModelEntityModelVentaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_embedded" : {
+            "type" : "object",
+            "properties" : {
+              "ventas" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/EntityModelVentaResponse"
+                }
+              }
+            }
+          },
+          "_links" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Links"
+            } ],
+            "description" : "Enlaces de paginación: first, prev, next y last aparecen cuando corresponden",
+            "example" : {
+              "first" : {
+                "href" : "http://localhost:8080/api/ventas?page=0&size=20&sort=id,asc"
+              },
+              "last" : {
+                "href" : "http://localhost:8080/api/ventas?page=2&size=20&sort=id,asc"
+              },
+              "next" : {
+                "href" : "http://localhost:8080/api/ventas?page=1&size=20&sort=id,asc"
+              },
+              "self" : {
+                "href" : "http://localhost:8080/api/ventas?page=0&size=20&sort=id,asc"
+              }
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageMetadata",
+            "example" : {
+              "number" : 0,
+              "size" : 20,
+              "totalElements" : 45,
+              "totalPages" : 3
+            }
+          }
+        }
+      },
+      "ProductoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoria" : {
+            "type" : "string",
+            "description" : "Categoría",
+            "example" : "Juguetes",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Descripción (opcional)",
+            "example" : "Juguete resistente",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre del producto",
+            "example" : "Pelota de caucho",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "precio" : {
+            "type" : "number",
+            "description" : "Precio en pesos chilenos",
+            "example" : 3990,
+            "exclusiveMinimum" : 0
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Unidades disponibles",
+            "example" : 50,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "categoria", "nombre", "precio", "stock" ]
+      },
+      "RecompensaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "descripcion" : {
+            "type" : "string",
+            "description" : "Motivo del movimiento",
+            "example" : "Puntos por compra",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "puntos" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cantidad de puntos (siempre positiva)",
+            "example" : 100,
+            "exclusiveMinimum" : 0,
+            "maximum" : 100000
+          }
+        },
+        "required" : [ "descripcion", "puntos" ]
+      },
+      "RegistroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "apellido" : {
+            "type" : "string",
+            "description" : "Apellido (opcional)",
+            "example" : "Pérez",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "direccion" : {
+            "type" : "string",
+            "description" : "Dirección (opcional)",
+            "example" : "Santiago",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "description" : "Correo, único en el sistema",
+            "example" : "camila@cliente.cl",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Ana",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "Contraseña de 8 a 72 caracteres, con al menos una letra y un número",
+            "example" : "MiClave2026",
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*[A-Za-z])(?=.*\\d).+$"
+          },
+          "telefono" : {
+            "type" : "string",
+            "description" : "Teléfono: dígitos, espacios y + (opcional)",
+            "example" : "+56900000000",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[+0-9 ]*$"
+          }
+        },
+        "required" : [ "email", "nombre", "password" ]
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "description" : "Token obtenido en POST /api/auth/login",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}
