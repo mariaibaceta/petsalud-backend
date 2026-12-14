@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.entity.DetalleVenta;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Venta;
@@ -8,12 +9,13 @@ import com.petsalud.backendpetsalud.exception.ReglaNegocioException;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.repository.VentaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,25 +63,18 @@ public class VentaServiceImpl implements VentaService {
             }
         }
 
-        BigDecimal total = BigDecimal.ZERO;
-        List<Producto> items = new ArrayList<>();
+        Venta venta = Venta.builder()
+                .usuario(usuario)
+                .fecha(LocalDateTime.now())
+                .build();
         for (Map.Entry<Long, Long> linea : cantidades.entrySet()) {
             Producto producto = productos.get(linea.getKey());
             int cantidad = linea.getValue().intValue();
             producto.setStock(stockDe(producto) - cantidad);
-            total = total.add(producto.getPrecio().multiply(BigDecimal.valueOf(cantidad)));
-            for (int i = 0; i < cantidad; i++) {
-                items.add(producto);
-            }
+            venta.agregarDetalle(producto, cantidad);
         }
-
-        Venta venta = Venta.builder()
-                .usuario(usuario)
-                .productos(items)
-                .total(total)
-                .fecha(LocalDateTime.now())
-                .build();
-
+        venta.setTotal(venta.getDetalles().stream().map(DetalleVenta::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
         return ventaRepository.save(venta);
     }
 
@@ -98,7 +93,7 @@ public class VentaServiceImpl implements VentaService {
     }
 
     @Override
-    public List<Venta> listarTodasLasVentas() {
-        return ventaRepository.findAll();
+    public Page<Venta> listarTodasLasVentas(Pageable pagina) {
+        return ventaRepository.findAll(pagina);
     }
 }

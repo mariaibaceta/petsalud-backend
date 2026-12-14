@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.petsalud.backendpetsalud.entity.Venta;
 
 import java.util.List;
@@ -9,5 +11,5 @@ public interface VentaService {
     Venta realizarVenta(Long usuarioId, List<Long> productosIds);
     Optional<Venta> obtenerVentaPorId(Long id);
     List<Venta> listarVentasPorUsuario(Long usuarioId);
-    List<Venta> listarTodasLasVentas();
+    Page<Venta> listarTodasLasVentas(Pageable pagina);
 }

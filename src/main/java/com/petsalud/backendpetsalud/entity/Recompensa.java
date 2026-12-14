@@ -23,7 +23,11 @@ public class Recompensa {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Siempre positivo: el signo lo da el tipo de movimiento. */
     private Integer puntos;
+    /** Los registros anteriores a la semana 8 no tienen tipo (null) y equivalen a una ACUMULACION. */
+    @Enumerated(EnumType.STRING)
+    private TipoMovimiento tipo;
 
     @Column(length = 200)
     private String descripcion;

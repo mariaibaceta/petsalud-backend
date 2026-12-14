@@ -10,6 +10,6 @@ public interface NotificacionService {
     Optional<Notificacion> obtenerNotificacionPorId(Long id);
     List<Notificacion> listarNotificacionesPorUsuario(Long usuarioId);
     List<Notificacion> listarNotificacionesNoLeidas(Long usuarioId);
-    void marcarComoLeida(Long id);
+    Notificacion marcarComoLeida(Long id);
     void eliminarNotificacion(Long id);
 }

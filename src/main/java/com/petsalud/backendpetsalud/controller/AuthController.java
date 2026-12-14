@@ -1,5 +1,16 @@
 package com.petsalud.backendpetsalud.controller;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
+import com.petsalud.backendpetsalud.config.RespuestasApi;
+import com.petsalud.backendpetsalud.hateoas.Relaciones;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.EntityModel;
 import com.petsalud.backendpetsalud.dto.AuthDtos.LoginRequest;
 import com.petsalud.backendpetsalud.dto.AuthDtos.LoginResponse;
 import com.petsalud.backendpetsalud.exception.CuentaBloqueadaException;
@@ -30,6 +41,7 @@ import java.util.Locale;
  */
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Autenticación")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -45,9 +57,20 @@ public class AuthController {
         this.auditoria = auditoria;
     }
 
+    @Operation(operationId = "login", summary = "Iniciar sesión",
+            description = "Endpoint público. Devuelve un JWT y enlaces al perfil y al punto de entrada. 5 intentos "
+                    + "fallidos por correo, o 20 por IP, bloquean el acceso 15 minutos.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Sesión iniciada"),
+            @ApiResponse(responseCode = "400", ref = RespuestasApi.DATOS_INVALIDOS),
+            @ApiResponse(responseCode = "401", ref = RespuestasApi.CREDENCIALES_INVALIDAS),
+            @ApiResponse(responseCode = "429", ref = RespuestasApi.DEMASIADOS_INTENTOS)
+    })
     @PostMapping("/login")
+    @SecurityRequirements
     @PreAuthorize("permitAll()")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest solicitud, HttpServletRequest request) {
+    public ResponseEntity<EntityModel<LoginResponse>> login(@Valid @RequestBody LoginRequest solicitud,
+                                                            HttpServletRequest request) {
         String email = solicitud.email().trim().toLowerCase(Locale.ROOT);
         String ip = AuditoriaSeguridad.ipCliente(request);
 
@@ -71,7 +94,10 @@ public class AuthController {
         UsuarioDetails usuario = (UsuarioDetails) autenticacion.getPrincipal();
         auditoria.registrar(Evento.LOGIN_EXITOSO, email, request, "rol=" + usuario.getRol());
         String token = jwtUtil.generarToken(usuario);
-        return ResponseEntity.ok(new LoginResponse(token, "Bearer", jwtUtil.getExpiracionSegundos(),
-                usuario.getId(), usuario.getUsername(), usuario.getRol().name()));
+        LoginResponse respuesta = new LoginResponse(token, "Bearer", jwtUtil.getExpiracionSegundos(),
+                usuario.getId(), usuario.getUsername(), usuario.getRol().name());
+        return ResponseEntity.ok(EntityModel.of(respuesta,
+                linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuario.getId())).withRel(Relaciones.USUARIO),
+                linkTo(methodOn(IndiceController.class).obtenerIndice(null)).withRel(Relaciones.API)));
     }
 }

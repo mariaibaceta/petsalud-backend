@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 
 import java.util.List;
@@ -12,6 +14,7 @@ public interface ExpedienteMedicoService {
      */
     ExpedienteMedico agregarRegistro(Long mascotaId, Long veterinarioId, ExpedienteMedico registro, Long idSolicitante);
     Optional<ExpedienteMedico> obtenerRegistroPorId(Long id);
+    Page<ExpedienteMedico> listarRegistros(Pageable pagina);
     List<ExpedienteMedico> listarRegistrosPorMascota(Long mascotaId);
     void eliminarRegistro(Long id);
 }

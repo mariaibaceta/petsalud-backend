@@ -1,0 +1,22 @@
+package com.petsalud.backendpetsalud.hateoas;
+
+import java.util.List;
+
+import org.springframework.data.domain.Pageable;
+
+import com.petsalud.backendpetsalud.exception.ReglaNegocioException;
+
+/** Restringe los campos de ordenamiento: sin esto se podría ordenar por datos sensibles (p. ej. veterinario.password). */
+public final class Paginacion {
+
+    private Paginacion() {
+    }
+
+    public static Pageable validar(Pageable pagina, String... camposPermitidos) {
+        List<String> permitidos = List.of(camposPermitidos);
+        if (pagina.getSort().stream().anyMatch(orden -> !permitidos.contains(orden.getProperty()))) {
+            throw new ReglaNegocioException("Solo se puede ordenar por: " + String.join(", ", permitidos));
+        }
+        return pagina;
+    }
+}

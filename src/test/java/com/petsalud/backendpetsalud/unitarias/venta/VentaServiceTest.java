@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.unitarias.venta;
 
+import com.petsalud.backendpetsalud.entity.DetalleVenta;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
@@ -68,7 +69,10 @@ class VentaServiceTest {
 
         assertThat(venta.getTotal()).as("total").isEqualByComparingTo("51980");
         assertThat(venta.getUsuario()).as("cliente de la venta").isSameAs(bruno);
-        assertThat(venta.getProductos()).as("productos vendidos").containsExactly(alimento, collar);
+        assertThat(venta.getDetalles()).as("productos vendidos").extracting(DetalleVenta::getProducto)
+                .containsExactly(alimento, collar);
+        assertThat(venta.getDetalles()).as("cada línea pertenece a la venta")
+                .allSatisfy(linea -> assertThat(linea.getVenta()).isSameAs(venta));
         assertThat(venta.getFecha()).as("fecha asignada").isNotNull();
         assertThat(alimento.getStock()).isEqualTo(19);
         assertThat(collar.getStock()).isEqualTo(9);
@@ -86,7 +90,10 @@ class VentaServiceTest {
         Venta venta = servicio.realizarVenta(4L, List.of(1L, 2L, 1L));
 
         assertThat(venta.getTotal()).isEqualByComparingTo("97970");
-        assertThat(venta.getProductos()).hasSize(3);
+        assertThat(venta.getDetalles()).as("una línea por producto").hasSize(2);
+        assertThat(venta.getDetalles().get(0).getCantidad()).isEqualTo(2);
+        assertThat(venta.getDetalles().get(0).getPrecioUnitario()).isEqualByComparingTo("45990");
+        assertThat(venta.getDetalles().get(0).getSubtotal()).isEqualByComparingTo("91980");
         assertThat(alimento.getStock()).as("dos unidades del producto 1").isEqualTo(18);
         assertThat(collar.getStock()).isEqualTo(9);
     }

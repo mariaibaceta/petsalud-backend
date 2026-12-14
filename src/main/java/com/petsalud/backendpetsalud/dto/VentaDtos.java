@@ -1,25 +1,57 @@
 package com.petsalud.backendpetsalud.dto;
 
-import com.petsalud.backendpetsalud.entity.Venta;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.server.core.Relation;
+
+import com.petsalud.backendpetsalud.entity.DetalleVenta;
+import com.petsalud.backendpetsalud.entity.Venta;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public final class VentaDtos {
 
     private VentaDtos() {
     }
 
-    public record ItemVenta(Long productoId, String nombre, BigDecimal precio) {
+    @Schema(description = "Línea de una venta, con el precio vigente al momento de la compra")
+    public record DetalleVentaResponse(
+            @Schema(description = "Producto vendido", example = "1")
+            Long productoId,
+            @Schema(description = "Nombre del producto", example = "Alimento Premium Adulto 15 kg")
+            String nombre,
+            @Schema(description = "Unidades vendidas", example = "2")
+            Integer cantidad,
+            @Schema(description = "Precio unitario al momento de la compra", example = "45990")
+            BigDecimal precioUnitario,
+            @Schema(description = "Cantidad por precio unitario", example = "91980")
+            BigDecimal subtotal) {
+
+        public static DetalleVentaResponse de(DetalleVenta d) {
+            return new DetalleVentaResponse(d.getProducto().getId(), d.getProducto().getNombre(), d.getCantidad(),
+                    d.getPrecioUnitario(), d.getSubtotal());
+        }
     }
 
-    public record VentaResponse(Long id, LocalDateTime fecha, BigDecimal total, Long usuarioId, List<ItemVenta> productos) {
-        public static VentaResponse de(Venta v) {
-            List<ItemVenta> items = v.getProductos() == null ? List.of() : v.getProductos().stream()
-                    .map(p -> new ItemVenta(p.getId(), p.getNombre(), p.getPrecio())).toList();
+    @Relation(collectionRelation = "ventas", itemRelation = "venta")
+    public record VentaResponse(
+            @Schema(description = "Identificador de la venta", example = "1")
+            Long id,
+            @Schema(description = "Fecha de la venta", example = "2026-12-12T18:00:00")
+            LocalDateTime fecha,
+            @Schema(description = "Suma de los subtotales", example = "91980")
+            BigDecimal total,
+            @Schema(description = "Cliente que compró", example = "4")
+            Long usuarioId,
+            @Schema(description = "Una línea por producto, cada una con su enlace al producto")
+            List<EntityModel<DetalleVentaResponse>> detalle) {
+
+        public static VentaResponse de(Venta v, List<EntityModel<DetalleVentaResponse>> detalle) {
             return new VentaResponse(v.getId(), v.getFecha(), v.getTotal(),
-                    v.getUsuario() != null ? v.getUsuario().getId() : null, items);
+                    v.getUsuario() != null ? v.getUsuario().getId() : null, detalle);
         }
     }
 }

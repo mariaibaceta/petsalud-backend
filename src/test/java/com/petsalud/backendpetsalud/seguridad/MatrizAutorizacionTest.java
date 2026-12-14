@@ -36,6 +36,11 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
     private static final String RECOMPENSA = "{\"puntos\":100,\"descripcion\":\"Bono de bienvenida\"}";
     private static final String NOTIFICACION = "{\"mensaje\":\"Jornada de adopción el sábado\",\"tipo\":\"Evento\"}";
 
+    private static String cita(int mascotaId, String fechaHora) {
+        return "{\"mascotaId\":%d,\"veterinarioId\":2,\"fechaHora\":\"%s\",\"motivo\":\"Control\"}"
+                .formatted(mascotaId, fechaHora);
+    }
+
     record Caso(String metodo, String uri, String cuerpo, Set<Character> permitidos) {
         @Override
         public String toString() {
@@ -75,8 +80,10 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
                 c("GET", "/api/mascotas/propietario/3", null, "DVA"),
                 c("GET", "/api/mascotas/propietario/4", null, "DVB"),
                 // ---------- Citas ----------
-                c("POST", "/api/citas?mascotaId=1&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "DVA"),
-                c("POST", "/api/citas?mascotaId=2&veterinarioId=2&fechaHora=" + futuro + "&motivo=Control", null, "DVB"),
+                c("GET", "/api", null, "DVAB"),
+                c("GET", "/api/citas", null, "DV"),
+                c("POST", "/api/citas", cita(1, futuro), "DVA"),
+                c("POST", "/api/citas", cita(2, futuro), "DVB"),
                 c("GET", "/api/citas/1", null, "DVA"),
                 c("GET", "/api/citas/2", null, "DVB"),
                 c("PUT", "/api/citas/1/estado?estado=Completada", null, "DV"),
@@ -88,6 +95,7 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
                 c("GET", "/api/citas/entre-fechas?inicio=2020-01-01T00:00:00&fin=2035-01-01T00:00:00", null, "DV"),
                 // ---------- Expedientes médicos ----------
                 c("POST", "/api/expedientes?mascotaId=1&veterinarioId=2", EXPEDIENTE, "DV"),
+                c("GET", "/api/expedientes", null, "DV"),
                 c("GET", "/api/expedientes/1", null, "DVA"),
                 c("GET", "/api/expedientes/2", null, "DVB"),
                 c("GET", "/api/expedientes/mascota/1", null, "DVA"),
@@ -112,6 +120,8 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
                 c("POST", "/api/recompensas/usuario/4", RECOMPENSA, "DV"),
                 c("GET", "/api/recompensas/1", null, "DVB"),
                 c("GET", "/api/recompensas/usuario/4", null, "DVB"),
+                c("GET", "/api/recompensas/usuario/4/saldo", null, "DVB"),
+                c("POST", "/api/recompensas/usuario/4/canjes", RECOMPENSA, "DVB"),
                 c("DELETE", "/api/recompensas/1", null, "D"),
                 // ---------- Notificaciones ----------
                 c("POST", "/api/notificaciones/usuario/3", NOTIFICACION, "DV"),
@@ -161,16 +171,16 @@ class MatrizAutorizacionTest extends PruebaIntegracionBase {
     }
 
     @org.junit.jupiter.api.Test
-    @DisplayName("La matriz cubre los 41 endpoints protegidos originales + el endpoint de cambio de rol")
+    @DisplayName("La matriz cubre los 47 endpoints protegidos")
     void laMatrizCubreTodosLosEndpoints() {
         long distintos = matriz().stream()
                 .map(c -> c.metodo() + " " + c.uri()
                         .replaceAll("\\?.*", "")
                         .replaceAll("/\\d+", "/{id}"))
                 .distinct().count();
-        // 42 originales = 41 protegidos + POST /registro (público). Se suma PUT /api/usuarios/{id}/rol.
+        // 42 protegidos hasta la semana 6 + 5 de la semana 8: índice, GET /citas, GET /expedientes, saldo y canje.
         // Los públicos (registro y login) se prueban en AutenticacionJwtTest.
-        assertThat(distintos).isEqualTo(42);
+        assertThat(distintos).isEqualTo(47);
     }
 
     private static MockHttpServletRequestBuilder construir(Caso caso) {

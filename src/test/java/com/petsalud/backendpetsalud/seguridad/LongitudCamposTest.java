@@ -24,6 +24,11 @@ class LongitudCamposTest extends PruebaIntegracionBase {
                 .formatted(texto(largo), texto(largo), texto(largo));
     }
 
+    private static String cita(int largo) {
+        return "{\"mascotaId\":1,\"veterinarioId\":2,\"fechaHora\":\"2030-03-01T10:00:00\",\"motivo\":\"%s\"}"
+                .formatted(texto(largo));
+    }
+
     private static String notificacion(int largo) {
         return "{\"mensaje\":\"%s\",\"tipo\":\"Recordatorio\"}".formatted(texto(largo));
     }
@@ -44,8 +49,7 @@ class LongitudCamposTest extends PruebaIntegracionBase {
                 .andExpect(jsonPath("$.diagnostico", hasLength(500)))
                 .andExpect(jsonPath("$.tratamiento", hasLength(500)));
         mvc.perform(post("/api/citas").header("Authorization", bearer(ANA))
-                        .param("mascotaId", "1").param("veterinarioId", "2")
-                        .param("fechaHora", "2030-03-01T10:00:00").param("motivo", texto(300)))
+                        .contentType(MediaType.APPLICATION_JSON).content(cita(300)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.motivo", hasLength(300)));
         mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
@@ -66,8 +70,7 @@ class LongitudCamposTest extends PruebaIntegracionBase {
                         .contentType(MediaType.APPLICATION_JSON).content(expediente(501)))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/citas").header("Authorization", bearer(ANA))
-                        .param("mascotaId", "1").param("veterinarioId", "2")
-                        .param("fechaHora", "2030-03-01T10:00:00").param("motivo", texto(301)))
+                        .contentType(MediaType.APPLICATION_JSON).content(cita(301)))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
                         .contentType(MediaType.APPLICATION_JSON).content(notificacion(301)))

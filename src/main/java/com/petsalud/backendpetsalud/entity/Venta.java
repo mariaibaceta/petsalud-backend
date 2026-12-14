@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -34,11 +35,17 @@ public class Venta {
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "venta_productos",
-            joinColumns = @JoinColumn(name = "venta_id"),
-            inverseJoinColumns = @JoinColumn(name = "producto_id")
-    )
-    private List<Producto> productos;
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("id")
+    private List<DetalleVenta> detalles;
+
+    /** Agrega una línea con el precio vigente del producto, que queda como precio histórico de la venta. */
+    public void agregarDetalle(Producto producto, int cantidad) {
+        if (detalles == null) {
+            detalles = new ArrayList<>();
+        }
+        detalles.add(DetalleVenta.builder().venta(this).producto(producto).cantidad(cantidad)
+                .precioUnitario(producto.getPrecio())
+                .subtotal(producto.getPrecio().multiply(BigDecimal.valueOf(cantidad))).build());
+    }
 }

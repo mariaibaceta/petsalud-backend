@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.hateoas.server.core.Relation;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.validation.TextoSeguro;
 import jakarta.validation.constraints.NotBlank;
@@ -15,11 +17,16 @@ public final class MascotaDtos {
     }
 
     public record MascotaRequest(
+            @Schema(description = "Nombre", example = "Luna")
             @NotBlank @Size(max = 50) @TextoSeguro String nombre,
+            @Schema(description = "Especie", example = "Perro")
             @NotBlank @Size(max = 30) @TextoSeguro String especie,
+            @Schema(description = "Raza (opcional)", example = "Quiltro")
             @Size(max = 50) @TextoSeguro String raza,
+            @Schema(description = "Fecha de nacimiento, no futura (opcional)", example = "2021-03-14")
             @PastOrPresent LocalDate fechaNacimiento,
             // D8: "" no es un sexo válido; el campo es opcional enviándolo como null u omitiéndolo
+            @Schema(description = "Sexo: M (macho) o H (hembra) (opcional)", example = "H")
             @Pattern(regexp = "^[MH]$", message = "debe ser M o H") String sexo) {
 
         public Mascota aEntidad() {
@@ -28,8 +35,22 @@ public final class MascotaDtos {
         }
     }
 
-    public record MascotaResponse(Long id, String nombre, String especie, String raza, LocalDate fechaNacimiento,
-                                  String sexo, Long propietarioId) {
+    @Relation(collectionRelation = "mascotas", itemRelation = "mascota")
+    public record MascotaResponse(
+            @Schema(description = "Identificador de la mascota", example = "1")
+            Long id,
+            @Schema(description = "Nombre", example = "Luna")
+            String nombre,
+            @Schema(description = "Especie", example = "Perro")
+            String especie,
+            @Schema(description = "Raza", example = "Quiltro")
+            String raza,
+            @Schema(description = "Fecha de nacimiento, no futura", example = "2021-03-14")
+            LocalDate fechaNacimiento,
+            @Schema(description = "Sexo: M (macho) o H (hembra)", example = "H")
+            String sexo,
+            @Schema(description = "Usuario dueño de la mascota", example = "3")
+            Long propietarioId) {
         public static MascotaResponse de(Mascota m) {
             return new MascotaResponse(m.getId(), m.getNombre(), m.getEspecie(), m.getRaza(), m.getFechaNacimiento(),
                     m.getSexo(), m.getPropietario() != null ? m.getPropietario().getId() : null);

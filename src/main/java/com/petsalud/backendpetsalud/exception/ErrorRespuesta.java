@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.exception;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.time.Instant;
@@ -10,11 +11,17 @@ import java.util.List;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public record ErrorRespuesta(
+        @Schema(description = "Momento del error (UTC)", example = "2026-12-14T12:00:00Z")
         Instant timestamp,
+        @Schema(description = "Código HTTP", example = "400")
         int status,
+        @Schema(description = "Nombre del código HTTP", example = "Bad Request")
         String error,
+        @Schema(description = "Explicación del error", example = "Datos de entrada inválidos")
         String mensaje,
+        @Schema(description = "Ruta solicitada", example = "/api/citas")
         String ruta,
+        @Schema(description = "Un mensaje por cada campo inválido (solo en validaciones)")
         List<String> detalles) {
 
     public static ErrorRespuesta de(int status, String error, String mensaje, String ruta) {

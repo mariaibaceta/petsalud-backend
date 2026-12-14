@@ -46,7 +46,7 @@ class ExpedienteValidacionTest {
     @ValueSource(strings = {"   "})
     @DisplayName("Error: descripción vacía o en blanco se rechaza (@NotBlank)")
     void descripcionVacia(String descripcion) {
-        assertThat(camposInvalidos(new ExpedienteRequest(descripcion, "Sano", null))).containsExactly("descripcion");
+        assertThat(camposInvalidos(new ExpedienteRequest(descripcion, "Sano", null, null))).containsExactly("descripcion");
     }
 
     @ParameterizedTest(name = "diagnóstico = \"{0}\"")
@@ -54,21 +54,21 @@ class ExpedienteValidacionTest {
     @ValueSource(strings = {"   "})
     @DisplayName("Error: diagnóstico vacío o en blanco se rechaza (@NotBlank)")
     void diagnosticoVacio(String diagnostico) {
-        assertThat(camposInvalidos(new ExpedienteRequest("Control", diagnostico, null))).containsExactly("diagnostico");
+        assertThat(camposInvalidos(new ExpedienteRequest("Control", diagnostico, null, null))).containsExactly("diagnostico");
     }
 
     @Test
-    @DisplayName("Límite: 500 caracteres se aceptan en los tres campos")
+    @DisplayName("Límite: 500 caracteres se aceptan en los cuatro campos")
     void quinientosCaracteres() {
         String texto = "a".repeat(500);
-        assertThat(camposInvalidos(new ExpedienteRequest(texto, texto, texto))).isEmpty();
+        assertThat(camposInvalidos(new ExpedienteRequest(texto, texto, texto, texto))).isEmpty();
     }
 
     @Test
-    @DisplayName("Límite: 501 caracteres se rechazan en los tres campos")
+    @DisplayName("Límite: 501 caracteres se rechazan en los cuatro campos")
     void quinientosUnCaracteres() {
         String texto = "a".repeat(501);
-        assertThat(camposInvalidos(new ExpedienteRequest(texto, texto, texto)))
-                .containsExactlyInAnyOrder("descripcion", "diagnostico", "tratamiento");
+        assertThat(camposInvalidos(new ExpedienteRequest(texto, texto, texto, texto)))
+                .containsExactlyInAnyOrder("descripcion", "diagnostico", "tratamiento", "observaciones");
     }
 }

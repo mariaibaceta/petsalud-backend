@@ -33,6 +33,8 @@ public class ExpedienteMedico {
 
     @Column(length = 500)
     private String tratamiento;
+    @Column(length = 500)
+    private String observaciones;
 
     // Relaciones
     @ManyToOne

@@ -30,7 +30,7 @@ class VentaValidacionTest {
     private static ValidatorFactory fabrica;
     private static ExecutableValidator validador;
     private static Method realizarVenta;
-    private final VentaController controlador = new VentaController(null);
+    private final VentaController controlador = new VentaController(null, null, null);
 
     @BeforeAll
     static void preparar() throws NoSuchMethodException {

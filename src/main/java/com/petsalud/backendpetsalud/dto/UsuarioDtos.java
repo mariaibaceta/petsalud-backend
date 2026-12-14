@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.hateoas.server.core.Relation;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.validation.TextoSeguro;
@@ -16,29 +18,54 @@ public final class UsuarioDtos {
     }
 
     public record RegistroRequest(
+            @Schema(description = "Correo, único en el sistema", example = "camila@cliente.cl")
             @NotBlank @Email @Size(max = 120) String email,
+            @Schema(description = "Contraseña de 8 a 72 caracteres, con al menos una letra y un número", example = "MiClave2026")
             @NotBlank @Size(min = 8, max = 72)
-            @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "debe contener al menos una letra y un número")
-            String password,
+            @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "debe contener al menos una letra y un número") String password,
+            @Schema(description = "Nombre", example = "Ana")
             @NotBlank @Size(max = 60) @TextoSeguro String nombre,
+            @Schema(description = "Apellido (opcional)", example = "Pérez")
             @Size(max = 60) @TextoSeguro String apellido,
+            @Schema(description = "Teléfono: dígitos, espacios y + (opcional)", example = "+56900000000")
             @Size(max = 20) @Pattern(regexp = "^[+0-9 ]*$", message = "solo dígitos, espacios y +") String telefono,
+            @Schema(description = "Dirección (opcional)", example = "Santiago")
             @Size(max = 150) @TextoSeguro String direccion) {
     }
 
     public record ActualizarUsuarioRequest(
+            @Schema(description = "Nombre", example = "Ana")
             @NotBlank @Size(max = 60) @TextoSeguro String nombre,
+            @Schema(description = "Apellido (opcional)", example = "Pérez")
             @Size(max = 60) @TextoSeguro String apellido,
+            @Schema(description = "Teléfono: dígitos, espacios y + (opcional)", example = "+56900000000")
             @Size(max = 20) @Pattern(regexp = "^[+0-9 ]*$", message = "solo dígitos, espacios y +") String telefono,
+            @Schema(description = "Dirección (opcional)", example = "Santiago")
             @Size(max = 150) @TextoSeguro String direccion) {
     }
 
-    public record CambioRolRequest(@NotNull Rol rol) {
+    public record CambioRolRequest(
+            @Schema(description = "Nuevo rol del usuario", example = "VETERINARIO")
+            @NotNull Rol rol) {
     }
 
     /** Vista pública del usuario: nunca incluye la contraseña ni sus relaciones. */
-    public record UsuarioResponse(Long id, String email, String nombre, String apellido, String telefono,
-                                  String direccion, Rol rol) {
+    @Relation(collectionRelation = "usuarios", itemRelation = "usuario")
+    public record UsuarioResponse(
+            @Schema(description = "Identificador del usuario", example = "3")
+            Long id,
+            @Schema(description = "Correo del usuario", example = "ana@cliente.cl")
+            String email,
+            @Schema(description = "Nombre", example = "Ana")
+            String nombre,
+            @Schema(description = "Apellido", example = "Pérez")
+            String apellido,
+            @Schema(description = "Teléfono: dígitos, espacios y +", example = "+56900000000")
+            String telefono,
+            @Schema(description = "Dirección", example = "Santiago")
+            String direccion,
+            @Schema(description = "Rol del usuario", example = "CLIENTE")
+            Rol rol) {
         public static UsuarioResponse de(Usuario u) {
             return new UsuarioResponse(u.getId(), u.getEmail(), u.getNombre(), u.getApellido(), u.getTelefono(),
                     u.getDireccion(), u.getRol());

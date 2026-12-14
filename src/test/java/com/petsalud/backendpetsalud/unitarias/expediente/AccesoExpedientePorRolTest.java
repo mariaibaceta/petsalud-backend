@@ -61,7 +61,7 @@ class AccesoExpedientePorRolTest {
     @BeforeEach
     void preparar() {
         handler = new DefaultMethodSecurityExpressionHandler();
-        controlador = new ExpedienteMedicoController(servicio);
+        controlador = new ExpedienteMedicoController(servicio, null, null, null);
     }
 
     private static Authentication como(Long id, Rol rol) {

@@ -10,8 +10,9 @@ import com.petsalud.backendpetsalud.repository.ExpedienteMedicoRepository;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -71,6 +72,11 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
     @Override
     public Optional<ExpedienteMedico> obtenerRegistroPorId(Long id) {
         return expedienteMedicoRepository.findById(id);
+    }
+
+    @Override
+    public Page<ExpedienteMedico> listarRegistros(Pageable pagina) {
+        return expedienteMedicoRepository.findAll(pagina);
     }
 
     @Override

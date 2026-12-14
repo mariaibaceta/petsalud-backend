@@ -83,7 +83,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/usuarios/*/rol").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/ventas").hasRole("ADMIN")
                         // Operaciones de personal (VETERINARIO o ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/citas/veterinario/*",
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/citas", "/api/expedientes", "/api/citas/veterinario/*",
                                 "/api/citas/entre-fechas", "/api/productos/stock-bajo").hasAnyRole("VETERINARIO", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/expedientes", "/api/productos",
                                 "/api/recompensas/usuario/*", "/api/notificaciones/usuario/*").hasAnyRole("VETERINARIO", "ADMIN")

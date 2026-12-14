@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Datos de demostración SOLO para los perfiles dev y test (nunca en producción).
@@ -63,7 +62,8 @@ public class DatosInicialesConfig {
                         .diagnostico("Sano").tratamiento("Vacuna óctuple").build());
                 expedientes.save(ExpedienteMedico.builder().mascota(michi).veterinario(veterinario)
                         .fecha(LocalDateTime.now().minusDays(10)).descripcion("Control por picazón de oído")
-                        .diagnostico("Otitis externa").tratamiento("Gotas óticas por 7 días").build());
+                        .diagnostico("Otitis externa").tratamiento("Gotas óticas por 7 días")
+                        .observaciones("Controlar en dos semanas").build());
 
                 citas.save(Cita.builder().mascota(luna).veterinario(veterinario).estado("Agendada")
                         .fechaHora(LocalDateTime.now().plusDays(7).withNano(0)).motivo("Control general").build());
@@ -78,9 +78,11 @@ public class DatosInicialesConfig {
                 productos.save(Producto.builder().nombre("Antiparasitario interno").descripcion("Comprimido")
                         .precio(new BigDecimal("8990")).stock(4).categoria("Suplementos").build());
 
-                ventas.save(Venta.builder().usuario(bruno).productos(List.of(alimento))
-                        .total(alimento.getPrecio()).fecha(LocalDateTime.now().minusDays(2)).build());
-                recompensas.save(Recompensa.builder().usuario(bruno).puntos(460)
+                Venta venta = Venta.builder().usuario(bruno).total(alimento.getPrecio())
+                        .fecha(LocalDateTime.now().minusDays(2)).build();
+                venta.agregarDetalle(alimento, 1);
+                ventas.save(venta);
+                recompensas.save(Recompensa.builder().usuario(bruno).puntos(460).tipo(TipoMovimiento.ACUMULACION)
                         .descripcion("Puntos por compra").fecha(LocalDateTime.now().minusDays(2)).build());
                 notificaciones.save(Notificacion.builder().usuario(ana).mensaje("Recuerde la cita de control de Luna")
                         .tipo("Recordatorio").fecha(LocalDateTime.now()).leida(false).build());

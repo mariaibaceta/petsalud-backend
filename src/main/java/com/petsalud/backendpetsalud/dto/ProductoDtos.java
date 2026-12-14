@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.hateoas.server.core.Relation;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.validation.TextoSeguro;
 import jakarta.validation.constraints.Digits;
@@ -17,10 +19,15 @@ public final class ProductoDtos {
     }
 
     public record ProductoRequest(
+            @Schema(description = "Nombre del producto", example = "Pelota de caucho")
             @NotBlank @Size(max = 100) @TextoSeguro String nombre,
+            @Schema(description = "Descripción (opcional)", example = "Juguete resistente")
             @Size(max = 300) @TextoSeguro String descripcion,
+            @Schema(description = "Precio en pesos chilenos", example = "3990")
             @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal precio,
+            @Schema(description = "Unidades disponibles", example = "50")
             @NotNull @PositiveOrZero Integer stock,
+            @Schema(description = "Categoría", example = "Juguetes")
             @NotBlank @Size(max = 50) @TextoSeguro String categoria) {
 
         public Producto aEntidad() {
@@ -29,8 +36,20 @@ public final class ProductoDtos {
         }
     }
 
-    public record ProductoResponse(Long id, String nombre, String descripcion, BigDecimal precio, Integer stock,
-                                   String categoria) {
+    @Relation(collectionRelation = "productos", itemRelation = "producto")
+    public record ProductoResponse(
+            @Schema(description = "Identificador del producto", example = "2")
+            Long id,
+            @Schema(description = "Nombre del producto", example = "Pelota de caucho")
+            String nombre,
+            @Schema(description = "Descripción", example = "Juguete resistente")
+            String descripcion,
+            @Schema(description = "Precio en pesos chilenos", example = "3990")
+            BigDecimal precio,
+            @Schema(description = "Unidades disponibles", example = "50")
+            Integer stock,
+            @Schema(description = "Categoría", example = "Juguetes")
+            String categoria) {
         public static ProductoResponse de(Producto p) {
             return new ProductoResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getPrecio(), p.getStock(),
                     p.getCategoria());

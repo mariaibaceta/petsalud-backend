@@ -6,7 +6,6 @@ import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.NotificacionRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.NotificacionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -16,11 +15,14 @@ import java.util.Optional;
 @Service
 public class NotificacionServiceImpl implements NotificacionService {
 
-    @Autowired
-    private NotificacionRepository notificacionRepository;
+    private final NotificacionRepository notificacionRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public NotificacionServiceImpl(NotificacionRepository notificacionRepository, UsuarioRepository usuarioRepository) {
+        this.notificacionRepository = notificacionRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     @Override
     public Notificacion enviarNotificacion(Long usuarioId, Notificacion notificacion) {
@@ -50,11 +52,11 @@ public class NotificacionServiceImpl implements NotificacionService {
     }
 
     @Override
-    public void marcarComoLeida(Long id) {
+    public Notificacion marcarComoLeida(Long id) {
         Notificacion notificacion = notificacionRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Notificación no encontrada"));
         notificacion.setLeida(true);
-        notificacionRepository.save(notificacion);
+        return notificacionRepository.save(notificacion);
     }
 
     @Override

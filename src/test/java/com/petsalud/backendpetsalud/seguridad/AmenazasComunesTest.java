@@ -10,6 +10,7 @@ import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -66,10 +67,10 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         void enCategoria(String payload) throws Exception {
             mvc.perform(get("/api/productos/categoria").param("categoria", payload).header("Authorization", bearer(ANA)))
                     .andExpect(status().isOk())
-                    .andExpect(content().json("[]"));
+                    .andExpect(jsonPath("$._embedded").doesNotExist());
             mvc.perform(get("/api/productos").header("Authorization", bearer(ANA)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(3))));
+                    .andExpect(jsonPath("$._embedded.productos", hasSize(greaterThanOrEqualTo(3))));
         }
 
         @Test
@@ -116,15 +117,15 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         }
 
         @Test
-        @DisplayName("XSS en notificación (veterinario) y en motivo de cita (request param): 400")
+        @DisplayName("XSS en notificación (veterinario) y en motivo de cita: 400")
         void otrosCampos() throws Exception {
             mvc.perform(post("/api/notificaciones/usuario/3").header("Authorization", bearer(VETERINARIO))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"mensaje\":\"<img src=x onerror=alert(1)>\",\"tipo\":\"Promoción\"}"))
                     .andExpect(status().isBadRequest());
             mvc.perform(post("/api/citas").header("Authorization", bearer(ANA))
-                            .param("mascotaId", "1").param("veterinarioId", "2")
-                            .param("fechaHora", "2030-02-01T10:00:00").param("motivo", "<script>alert(1)</script>"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"mascotaId\":1,\"veterinarioId\":2,\"fechaHora\":\"2030-02-01T10:00:00\",\"motivo\":\"<script>alert(1)</script>\"}"))
                     .andExpect(status().isBadRequest());
         }
 
@@ -144,7 +145,7 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         void cabecerasDeSeguridad() throws Exception {
             mvc.perform(get("/api/productos").header("Authorization", bearer(ANA)))
                     .andExpect(status().isOk())
-                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(content().contentTypeCompatibleWith(MediaTypes.HAL_JSON))
                     .andExpect(header().string("Content-Security-Policy", containsString("default-src 'none'")))
                     .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                     .andExpect(header().string("X-Frame-Options", "DENY"))
@@ -213,7 +214,10 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
                     .andExpect(status().isOk())
                     .andExpect(content().string(not(containsString("password"))))
                     .andExpect(content().string(not(containsString("$2a$"))))
-                    .andExpect(content().string(not(containsString("mascotas"))));
+                    // Los enlaces nombran las relaciones ("mascotas-propietario"), pero los datos relacionados no se incluyen
+                    .andExpect(jsonPath("$._embedded.usuarios", hasSize(greaterThanOrEqualTo(4))))
+                    .andExpect(jsonPath("$._embedded.usuarios[*].mascotas").doesNotExist())
+                    .andExpect(jsonPath("$._embedded.usuarios[*].ventas").doesNotExist());
         }
 
         @Test
@@ -261,8 +265,8 @@ class AmenazasComunesTest extends PruebaIntegracionBase {
         @DisplayName("B16: solo un usuario con rol VETERINARIO puede figurar como veterinario de una cita o expediente")
         void veterinarioDebeTenerRolVeterinario() throws Exception {
             mvc.perform(post("/api/citas").header("Authorization", bearer(ANA))
-                            .param("mascotaId", "1").param("veterinarioId", "4")
-                            .param("fechaHora", "2030-02-01T10:00:00").param("motivo", "Control"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"mascotaId\":1,\"veterinarioId\":4,\"fechaHora\":\"2030-02-01T10:00:00\",\"motivo\":\"Control\"}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.mensaje", containsString("no es un veterinario")));
             // El ADMIN no puede asignar como veterinario a un cliente (id 3)

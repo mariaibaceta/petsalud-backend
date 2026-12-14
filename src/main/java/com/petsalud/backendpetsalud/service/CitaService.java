@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.petsalud.backendpetsalud.entity.Cita;
 
 import java.time.LocalDateTime;
@@ -10,7 +12,8 @@ public interface CitaService {
     Cita agendarCita(Long mascotaId, Long veterinarioId, LocalDateTime fechaHora, String motivo);
     Optional<Cita> obtenerCitaPorId(Long id);
     Cita actualizarEstadoCita(Long id, String nuevoEstado);
-    void cancelarCita(Long id);
+    Cita cancelarCita(Long id);
+    Page<Cita> listarCitas(Pageable pagina);
     List<Cita> listarCitasPorMascota(Long mascotaId);
     List<Cita> listarCitasPorVeterinario(Long veterinarioId);
     List<Cita> listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin);

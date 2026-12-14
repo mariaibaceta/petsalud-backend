@@ -11,8 +11,9 @@ import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.CitaService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -107,9 +108,14 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
-    public void cancelarCita(Long id) {
+    public Cita cancelarCita(Long id) {
         // D3: cancelar conserva la cita con estado Cancelada (queda en el historial y libera el horario)
-        actualizarEstadoCita(id, CANCELADA);
+        return actualizarEstadoCita(id, CANCELADA);
+    }
+
+    @Override
+    public Page<Cita> listarCitas(Pageable pagina) {
+        return citaRepository.findAll(pagina);
     }
 
     @Override
