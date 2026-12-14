@@ -1,4 +1,4 @@
-# Clínica PetSalud: backend seguro (Spring Security + JWT) y validado con pruebas unitarias
+# Clínica PetSalud: backend seguro, probado y documentado con OpenAPI y HATEOAS
 
 Este repositorio contiene el backend REST de **Clínica PetSalud**, una veterinaria con 4 sucursales. Gestiona usuarios, mascotas, citas, expedientes médicos, productos, ventas, recompensas y notificaciones.
 
@@ -11,7 +11,9 @@ Sobre el backend base entregado se integró una capa de seguridad completa:
 
 En la semana 6 se agregó una batería de **pruebas unitarias con JUnit y Mockito** para Cita, Expediente médico, Mascota y Venta, con reportes HTML/XML y medición de cobertura con JaCoCo. Esas pruebas detectaron defectos reales del backend, que se corrigieron siguiendo el ciclo rojo → verde (ver [Cambios de la semana 6](#cambios-de-la-semana-6)).
 
-> Proyecto académico: Desarrollo Backend II (PBY2202), sumativas de las semanas 3 y 6, forma B.
+En la semana 8 se documentaron los 49 endpoints con **OpenAPI** (Swagger UI) y las respuestas pasaron a incluir enlaces **HATEOAS** en formato HAL, según el rol y el estado de cada recurso (ver [Documentación de la API](#documentación-de-la-api) y [HATEOAS](#hateoas)).
+
+> Proyecto académico: Desarrollo Backend II (PBY2202), sumativas de las semanas 3, 6 y 8, forma B.
 
 ## Contenido
 
@@ -19,7 +21,11 @@ En la semana 6 se agregó una batería de **pruebas unitarias con JUnit y Mockit
 - [Requisitos](#requisitos)
 - [Configuración (variables de entorno)](#configuración-variables-de-entorno)
 - [Ejecución](#ejecución)
+- [Documentación de la API](#documentación-de-la-api)
+- [HATEOAS](#hateoas)
+- [Postman y Newman](#postman-y-newman)
 - [Pruebas](#pruebas)
+- [Cambios de la semana 8](#cambios-de-la-semana-8)
 - [Cambios de la semana 6](#cambios-de-la-semana-6)
 - [Usuarios de prueba](#usuarios-de-prueba-solo-desarrollo)
 - [Flujo de autenticación JWT](#flujo-de-autenticación-jwt)
@@ -39,6 +45,8 @@ En la semana 6 se agregó una batería de **pruebas unitarias con JUnit y Mockit
 | Hibernate ORM | 7.4 |
 | Base de datos | MySQL 8.x (ejecución) · H2 en memoria (pruebas) |
 | Validación / XSS | Jakarta Bean Validation + OWASP Java HTML Sanitizer 20261103.2 |
+| Documentación | springdoc-openapi 3.2.0 (compilado contra Spring Boot 4.1.2), OpenAPI 3.1 y Swagger UI |
+| Hipermedia | Spring HATEOAS 3.1.3 (`spring-boot-starter-hateoas`), formato HAL |
 | Build | Maven Wrapper (Maven 3.9.9) |
 | Pruebas | JUnit Jupiter 6.0.3, Mockito 5.23.0, AssertJ 3.27.7 (vía `spring-boot-starter-test`), `@DataJpaTest` (`spring-boot-starter-data-jpa-test`) |
 | Reportes y cobertura | Maven Surefire 3.5.6 (XML), Surefire Report Plugin 3.6.1 (HTML), JaCoCo 0.8.16 |
@@ -71,6 +79,7 @@ En el código no hay ningún secreto. Copie `.env.example` como `.env` (archivo 
 | `JWT_ISSUER` | Emisor (claim `iss`) | `petsalud-backend` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes permitidos, separados por coma | `http://localhost:4200` |
 | `SPRING_PROFILES_ACTIVE` | `dev` (carga los datos de demostración) o `prod` | `dev` |
+| `API_DOCS_ENABLED` | Publica Swagger UI y `/v3/api-docs`. Se recomienda `false` en producción | `true` |
 | `DEMO_PASSWORD` | Contraseña de los usuarios demo (solo dev). Si se deja vacía, se genera una aleatoria y se muestra en consola | `PetSalud#2026` |
 
 ## Ejecución
@@ -79,26 +88,105 @@ En el código no hay ningún secreto. Copie `.env.example` como `.env` (archivo 
 ./mvnw spring-boot:run          # http://localhost:8080
 ```
 
+## Documentación de la API
+
+| Recurso | Dirección |
+|---|---|
+| Swagger UI | `http://localhost:8080/swagger-ui.html` |
+| Contrato OpenAPI 3.1 (JSON) | `http://localhost:8080/v3/api-docs` |
+| Contrato versionado | [`docs/openapi.json`](docs/openapi.json) |
+
+**Autorizarse en Swagger UI:** ejecute `POST /api/auth/login` con un usuario de prueba, copie el `token` de la respuesta, pulse **Authorize** y péguelo (sin la palabra `Bearer`).
+
+**Grupos.** El selector de Swagger UI separa la documentación por dominio: `completo`, `usuarios`, `mascotas`, `citas`, `expedientes`, `catalogo-y-ventas` y `recompensas-y-notificaciones`. El backend se despliega como una sola aplicación; los grupos corresponden a microservicios lógicos.
+
+**Seguridad.** Swagger UI y `/v3/api-docs` tienen su propia cadena de filtros (`DocumentacionSecurityConfig`): solo GET, sin token y con una CSP que permite recursos del mismo origen. Las reglas y la CSP de `/api/**` no cambian.
+
+**Mantener el contrato al día.** Una prueba compara `/v3/api-docs` con `docs/openapi.json` y falla si la API cambia sin actualizar el archivo. Después de un cambio intencional se regenera así:
+
+```bash
+./mvnw test -Dtest=ContratoOpenApiTest -Dopenapi.actualizar=true
+```
+
+## HATEOAS
+
+Las respuestas usan HAL (`application/hal+json`): `_links` contiene los enlaces y `_embedded` los elementos de una colección. Una colección vacía no trae `_embedded`. `GET /api` es el punto de entrada: desde ahí se llega al resto siguiendo enlaces.
+
+```json
+{
+  "id": 1,
+  "estado": "Agendada",
+  "mascotaId": 1,
+  "_links": {
+    "self": { "href": "http://localhost:8080/api/citas/1" },
+    "mascota": { "href": "http://localhost:8080/api/mascotas/1" },
+    "expedientes-mascota": { "href": "http://localhost:8080/api/expedientes/mascota/1" },
+    "cancelar": { "href": "http://localhost:8080/api/citas/1", "title": "DELETE: cancelar la cita" }
+  }
+}
+```
+
+- **Enlaces condicionados:** un enlace solo aparece si quien consulta puede usarlo. Por ejemplo, `completar` se ofrece al personal y desaparece cuando la cita deja de estar Agendada. Esto no reemplaza la seguridad, que sigue en `SecurityConfig` y `@PreAuthorize`.
+- **Enlaces de acción:** su `title` empieza con el método HTTP (`POST`, `PUT` o `DELETE`). Los que no tienen `title` se siguen con GET.
+- **Paginación:** `GET /api/citas`, `/api/expedientes` y `/api/ventas` aceptan `page`, `size` (máximo 100) y `sort`, y devuelven `first`, `prev`, `next` y `last`. Solo se puede ordenar por los campos que indica cada endpoint.
+- **Creaciones:** todo 201 lleva la cabecera `Location`, igual al enlace `self`.
+- **Sin enlaces:** las respuestas 204 (no tienen cuerpo) y los errores (`ErrorRespuesta`).
+
+### Glosario de relaciones
+
+Nombres en español, minúsculas y kebab-case; el mismo nombre significa lo mismo en todos los recursos. `self`, `first`, `prev`, `next` y `last` son los estándar de IANA.
+
+| Relación | Destino |
+|---|---|
+| `api` | Punto de entrada |
+| `usuarios`, `citas`, `expedientes`, `productos`, `ventas` | Colección completa |
+| `usuario`, `propietario`, `cliente`, `veterinario` | Usuario relacionado, según su papel |
+| `mascota`, `producto` | Recurso relacionado |
+| `mascotas-propietario` | Mascotas de un usuario |
+| `citas-mascota`, `expedientes-mascota` | Historial de una mascota |
+| `ventas-cliente`, `recompensas-usuario`, `saldo`, `notificaciones-usuario`, `no-leidas` | Datos de un usuario |
+| `categoria`, `stock-bajo` | Listados de productos filtrados |
+| `crear`, `actualizar`, `eliminar` | Acciones generales |
+| `login`, `agendar-cita`, `completar`, `cancelar`, `canjear`, `marcar-leida`, `cambiar-rol` | Acciones del dominio |
+
+## Postman y Newman
+
+La carpeta [`postman/`](postman) trae una colección de 73 peticiones que recorre los 49 endpoints, sigue enlaces y comprueba códigos, `_links` y `Location`.
+
+1. En Postman, **Import** → los dos archivos de `postman/`. También se puede importar `docs/openapi.json` para generar una colección desde el contrato.
+2. En el entorno `petsalud-local`, escriba en `demoPassword` la contraseña de los usuarios de prueba. El archivo no la incluye.
+3. Ejecute la colección completa con **Run**: los primeros pasos obtienen los tokens.
+
+Desde la consola, con la aplicación en marcha:
+
+```bash
+npx newman run postman/petsalud.postman_collection.json \
+  -e postman/petsalud-local.postman_environment.json --env-var demoPassword='<contraseña>'
+```
+
 ## Pruebas
 
 Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de integración usan H2 en memoria.
 
 ### Tipos de prueba
 
-| Tipo | Dónde | Qué valida | Cantidad |
-|---|---|---|---|
-| **Unitarias** (JUnit + Mockito, sin Spring) | `src/test/java/.../unitarias/{cita,expediente,mascota,venta}` | Reglas de negocio de los servicios de Cita, Expediente médico, Mascota y Venta con repositorios simulados (`@Mock`), validación de los datos de entrada (Jakarta Validation) y acceso a los expedientes por rol (VETERINARIO y ADMIN ven cualquiera; CLIENTE solo los de sus mascotas), evaluando las reglas `@PreAuthorize` reales del controlador sin base de datos | 75 |
-| Unitarias de seguridad | `src/test/java/.../security` | Bloqueo por intentos fallidos (reloj controlado) y validador anti-XSS | 22 |
-| Persistencia (`@DataJpaTest`, H2) | `src/test/java/.../persistencia` | Que eliminar una mascota no borre su historial clínico (mapeo JPA) | 3 |
-| Integración y seguridad (`@SpringBootTest` + MockMvc + H2) | `src/test/java/.../seguridad` | Matriz de autorización (cada endpoint × cada rol, y sin token), JWT, amenazas comunes, monitoreo y largo de campos | 342 |
-| Arranque del contexto | `BackendpetsaludApplicationTests` | Que la aplicación levanta con el perfil `test` | 1 |
-| **Total** | | | **443** |
+| Tipo | Dónde (`src/test/java/.../`) | Qué valida |
+|---|---|---|
+| **Unitarias** (JUnit + Mockito, sin Spring) | `unitarias/{cita,expediente,mascota,venta,recompensa}` | Reglas de negocio de los servicios con repositorios simulados, validación de los datos de entrada y acceso a los expedientes por rol |
+| Unitarias de seguridad | `security` | Bloqueo por intentos fallidos y validador anti-XSS |
+| Documentación, por reflexión | `documentacion/DocumentacionCompletaTest` | Que cada endpoint tenga `@Operation`, `@ApiResponses` y parámetros descritos |
+| Persistencia (`@DataJpaTest`, H2) | `persistencia` | Que eliminar una mascota no borre su historial clínico |
+| Integración y seguridad (MockMvc + H2) | `seguridad` | Matriz de autorización (cada endpoint × cada rol, y sin token), JWT, amenazas comunes, monitoreo y largo de campos |
+| Integración de la semana 8 | `integracion` | Endpoints nuevos: listados paginados, canje, saldo, detalle de venta y observaciones |
+| Contrato y Swagger UI | `documentacion` | Que el documento OpenAPI coincida con las rutas reales, con las respuestas y con `docs/openapi.json` |
+| HATEOAS | `hateoas` | Enlaces por rol y estado, `Location` y un recorrido automático desde `GET /api` que sigue todos los enlaces |
+| Arranque del contexto | `BackendpetsaludApplicationTests` | Que la aplicación levanta con el perfil `test` |
 
 ### Cómo ejecutarlas
 
 ```bash
 ./mvnw test                                   # toda la suite + reportes (JaCoCo y HTML de Surefire)
-./mvnw test -Dtest='**/unitarias/**/*Test'    # solo las pruebas unitarias de las 4 entidades
+./mvnw test -Dtest='**/unitarias/**/*Test'    # solo las pruebas unitarias por entidad
 ./mvnw verify                                 # suite + umbral mínimo de cobertura (jacoco:check)
 ```
 
@@ -110,7 +198,15 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 | Resultados en XML (uno por clase) | `target/surefire-reports/TEST-*.xml` |
 | Cobertura (JaCoCo) en HTML, XML y CSV | `target/site/jacoco/index.html`, `jacoco.xml`, `jacoco.csv` |
 
-### Resultados (28-11-2026, JDK 21)
+### Resultados de la semana 8 (14-12-2026, JDK 21)
+
+- `./mvnw clean verify`: **614 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias y con el umbral de cobertura cumplido.
+- Cobertura global: 98,0 % de líneas y 78,6 % de ramas. `RecompensaServiceImpl` (100 % de líneas y ramas) se sumó al umbral mínimo, que ahora cubre 5 servicios.
+- Recorrido de enlaces desde `GET /api`, sin enlaces rotos: ADMIN, 62 enlaces GET y 59 acciones; VETERINARIO, 60 y 36; los dos clientes de prueba, 24 y 12, y 26 y 13.
+- Colección de Postman, con el Runner y con Newman: 73 peticiones y 233 comprobaciones, 0 fallas.
+- Lint del contrato (`npx @redocly/cli lint docs/openapi.json`): válido, 0 errores y 4 advertencias aceptadas (falta de licencia, servidor `localhost` y dos rutas que Spring resuelve sin ambigüedad).
+
+### Resultados de la semana 6 (28-11-2026, JDK 21)
 
 - `./mvnw clean verify`: **443 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias y con el umbral de cobertura cumplido (53,3 s).
 - Solo las unitarias de las 4 entidades (`-Dtest='**/unitarias/**/*Test'`): 75 pruebas, 0 fallas.
@@ -125,9 +221,27 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 
 - Cobertura global del proyecto (suite completa): 96,6 % de líneas, 72,6 % de ramas y 94,7 % de instrucciones.
 - Las líneas que las pruebas unitarias no cubren son métodos que solo delegan en el repositorio (`findById`, `findAll` y similares); esos métodos sí quedan cubiertos por las pruebas de integración.
-- `./mvnw verify` exige como mínimo 90 % de líneas y 85 % de ramas en cada uno de esos 4 servicios. El umbral se fijó después de medir.
+- `./mvnw verify` exige como mínimo 90 % de líneas y 85 % de ramas en cada uno de esos servicios. El umbral se fijó después de medir.
 
 Las pruebas de seguridad de la semana 3 también se ejecutaron manualmente con Postman (Collection Runner) contra la aplicación levantada con MySQL.
+
+## Cambios de la semana 8
+
+| Cambio | Detalle |
+|---|---|
+| Documentación OpenAPI | Los 49 endpoints, con ejemplos y todos sus códigos de respuesta |
+| Respuestas con hipermedia | Todas las respuestas con cuerpo llevan `_links`. Los listados dejan de ser un arreglo JSON: los elementos van en `_embedded` |
+| `GET /api` | Punto de entrada con los enlaces del rol autenticado |
+| `GET /api/citas` y `GET /api/expedientes` | Listados globales paginados, solo para el personal. `GET /api/ventas` también se pagina |
+| `POST /api/citas` | Recibe los datos en el cuerpo JSON (antes, como parámetros de la URL) |
+| Canje de puntos | `POST /api/recompensas/usuario/{id}/canjes` y `GET /api/recompensas/usuario/{id}/saldo`. Un canje mayor que el saldo responde 400 |
+| Detalle de venta | Cada línea guarda cantidad, precio unitario al momento de la compra y subtotal |
+| Expedientes | Nuevo campo opcional `observaciones` |
+| Cancelar cita y marcar notificación como leída | Devuelven 200 con el recurso actualizado (antes, 204) |
+| 404 uniforme | Los `GET /{id}` de un recurso inexistente devuelven `ErrorRespuesta` (antes, sin cuerpo) |
+| Inyección por constructor | También en Notificación, Producto y Recompensa |
+
+**Bases de datos existentes:** el detalle de venta usa la tabla nueva `detalle_ventas`. Las ventas anteriores, guardadas en `venta_productos`, no se migran: conservan su total, pero aparecen sin detalle.
 
 ## Cambios de la semana 6
 
@@ -144,7 +258,7 @@ Las pruebas unitarias se escribieron primero, se ejecutaron en rojo y recién en
 | D7 | Prueba inestable: el bloqueo por fuerza bruta de un usuario compartido rompía otras pruebas según el orden de ejecución | La prueba usa un usuario exclusivo; el bloque de pruebas "Fuerza bruta" se ejecuta primero a propósito para comprobarlo |
 | D8 | El sexo de la mascota aceptaba un texto vacío (`""`) | Solo se acepta `M`, `H` o el campo omitido |
 
-Otros cambios: los roles pasan a llamarse **CLIENTE, VETERINARIO y ADMIN** (antes EMPLEADO y GERENTE) y los servicios usan inyección por constructor.
+Otros cambios: los roles pasan a llamarse **CLIENTE, VETERINARIO y ADMIN** (antes EMPLEADO y GERENTE) y los servicios de Cita, Expediente médico, Mascota y Venta usan inyección por constructor.
 
 ## Usuarios de prueba (solo desarrollo)
 
@@ -179,6 +293,7 @@ En el perfil `dev`, la aplicación crea estos usuarios, con la contraseña de `D
 
 | Endpoint | CLIENTE | VETERINARIO | ADMIN |
 |---|---|---|---|
+| `GET /api` (los enlaces dependen del rol) | ✔ | ✔ | ✔ |
 | `POST /api/auth/login` · `POST /api/usuarios/registro` (rol forzado a CLIENTE) | público | público | público |
 | `GET /api/usuarios/{id}` | propio | ✔ | ✔ |
 | `PUT /api/usuarios/{id}` | propio | propio | ✔ |
@@ -187,6 +302,7 @@ En el perfil `dev`, la aplicación crea estos usuarios, con la contraseña de `D
 | `POST /api/mascotas/propietario/{id}` · `GET/PUT /api/mascotas/{id}` · `GET /api/mascotas/propietario/{id}` | propio | ✔ | ✔ |
 | `DELETE /api/mascotas/{id}` (solo si la mascota no tiene historial clínico) | propio | ✘ | ✔ |
 | `POST /api/citas` · `GET /api/citas/{id}` · `DELETE /api/citas/{id}` · `GET /api/citas/mascota/{id}` | propio | ✔ | ✔ |
+| `GET /api/citas` · `GET /api/expedientes` (paginados) | ✘ | ✔ | ✔ |
 | `PUT /api/citas/{id}/estado` · `GET /api/citas/veterinario/{id}` · `GET /api/citas/entre-fechas` | ✘ | ✔ | ✔ |
 | `POST /api/expedientes` | ✘ | ✔ | ✔ |
 | `GET /api/expedientes/{id}` · `GET /api/expedientes/mascota/{id}` | propio | ✔ | ✔ |
@@ -198,6 +314,7 @@ En el perfil `dev`, la aplicación crea estos usuarios, con la contraseña de `D
 | `GET /api/ventas` (reporte) | ✘ | ✘ | ✔ |
 | `POST /api/recompensas/usuario/{id}` | ✘ | ✔ | ✔ |
 | `GET /api/recompensas/{id}` · `GET /api/recompensas/usuario/{id}` | propio | ✔ | ✔ |
+| `GET /api/recompensas/usuario/{id}/saldo` · `POST /api/recompensas/usuario/{id}/canjes` | propio | ✔ | ✔ |
 | `DELETE /api/recompensas/{id}` | ✘ | ✘ | ✔ |
 | `POST /api/notificaciones/usuario/{id}` | ✘ | ✔ | ✔ |
 | `GET /api/notificaciones/{id}` · `/usuario/{id}` · `/usuario/{id}/no-leidas` | propio | ✔ | ✔ |
@@ -209,12 +326,12 @@ Cada fila está verificada con pruebas automatizadas en `MatrizAutorizacionTest`
 
 | Amenaza | Medidas |
 |---|---|
-| Acceso no autorizado / IDOR | JWT obligatorio; reglas por URL + `@PreAuthorize` en los 44 métodos (`denyAll` por defecto); verificación de propiedad (`@authz`); rol vigente releído desde la BD; DTOs sin datos sensibles |
+| Acceso no autorizado / IDOR | JWT obligatorio; reglas por URL + `@PreAuthorize` en los 49 métodos (`denyAll` por defecto); verificación de propiedad (`@authz`); rol vigente releído desde la BD; DTOs sin datos sensibles |
 | Escalada y asignación masiva | El registro no acepta `rol` ni `id` (siempre CLIENTE); solo el ADMIN asigna roles |
 | Robo de credenciales / fuerza bruta | BCrypt (costo 12); política de contraseña; mensaje genérico; bloqueo por email/IP con 429 |
 | Manipulación de token | HS256 con secreto ≥ 256 bits en variable de entorno; validación de firma, `iss` y `exp`; expiración de 60 minutos |
 | SQL Injection | Solo consultas derivadas de Spring Data (parametrizadas); ids tipados; validación de tamaño y formato |
-| XSS | `@TextoSeguro` (OWASP HTML Sanitizer) rechaza HTML/JS con 400; respuestas JSON; CSP `default-src 'none'`, `nosniff`, `X-Frame-Options: DENY` |
+| XSS | `@TextoSeguro` (OWASP HTML Sanitizer) rechaza HTML/JS con 400; respuestas JSON; CSP `default-src 'none'` en la API, `nosniff`, `X-Frame-Options: DENY` |
 | CSRF | API stateless, sin sesión ni cookies de autenticación; JWT en la cabecera `Authorization`; CORS restringido |
 | Fuga de información | Manejador global de errores sin trazas; `server.error.include-stacktrace=never`; `show-sql=false` |
 | Falta de monitoreo | `logs/seguridad.log`: logins, bloqueos, tokens inválidos, 401/403 y cambios de rol, con email enmascarado y sin contraseñas ni tokens |
@@ -224,21 +341,27 @@ Cada fila está verificada con pruebas automatizadas en `MatrizAutorizacionTest`
 
 ```
 src/main/java/com/petsalud/backendpetsalud/
-├── config/        DatosInicialesConfig (usuarios demo, perfiles dev/test)
-├── controller/    AuthController + 8 controladores REST (DTOs y @PreAuthorize)
+├── config/        DatosInicialesConfig (usuarios demo), OpenApiConfig, EjemplosEnlaces y RespuestasApi
+├── controller/    10 controladores REST (DTOs, @PreAuthorize y anotaciones OpenAPI)
 ├── dto/           Records de entrada (validados) y salida (sin datos sensibles)
 ├── entity/        Entidades JPA y enum Rol (CLIENTE, VETERINARIO, ADMIN)
 ├── exception/     GlobalExceptionHandler, ErrorRespuesta y excepciones de dominio
+├── hateoas/       Un ensamblador por recurso (EntityModel), glosario de relaciones, SesionActual y Paginacion
 ├── repository/    Repositorios Spring Data (consultas derivadas parametrizadas)
-├── security/      SecurityConfig, JwtUtil, JwtAuthenticationFilter, handlers 401/403,
+├── security/      SecurityConfig, DocumentacionSecurityConfig, JwtUtil, JwtAuthenticationFilter, handlers 401/403,
 │                  UsuarioDetails(Service), AutorizacionService (@authz), IntentosLoginService,
 │                  AuditoriaSeguridad, Permisos
 ├── service/       Interfaces e implementaciones de negocio
 └── validation/    @TextoSeguro (anti-XSS)
 src/main/resources/  application.properties (sin secretos), logback-spring.xml
+docs/openapi.json    Contrato OpenAPI versionado
+postman/             Colección y entorno (sin contraseñas)
 src/test/java/com/petsalud/backendpetsalud/
 ├── unitarias/     Pruebas unitarias (JUnit + Mockito) por entidad:
-│                  cita/, expediente/, mascota/, venta/
+│                  cita/, expediente/, mascota/, venta/, recompensa/
+├── integracion/   EndpointsSemana8Test
+├── hateoas/       EnlacesTest, RecorridoEnlacesTest
+├── documentacion/ DocumentacionCompletaTest, ContratoOpenApiTest, SwaggerUiTest
 ├── persistencia/  MascotaHistorialJpaTest (@DataJpaTest)
 ├── security/      IntentosLoginServiceTest, TextoSeguroValidatorTest (unitarias)
 └── seguridad/     Integración: MatrizAutorizacionTest, AutenticacionJwtTest, AmenazasComunesTest,
