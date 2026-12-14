@@ -1,0 +1,3122 @@
+{
+  "info": {
+    "name": "PetSalud - OpenAPI y HATEOAS",
+    "_postman_id": "5b0c8f52-8a54-4c0e-9a53-7e7a5a1d0008",
+    "description": "Recorre los 49 endpoints y sigue los enlaces HATEOAS. Requiere el entorno petsalud-local con la variable demoPassword.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenAdmin}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 Autenticación e índice",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"enlaceApi\", pm.response.json()._links.api.href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@petsalud.cl\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login VETERINARIO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenVeterinario\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"enlaceApi\", pm.response.json()._links.api.href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"veterinario@petsalud.cl\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login CLIENTE Ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAna\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"enlaceApi\", pm.response.json()._links.api.href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana@cliente.cl\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login CLIENTE Bruno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenBruno\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"enlaceApi\", pm.response.json()._links.api.href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bruno@cliente.cl\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Índice como ADMIN (enlace api)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"usuarios\", \"citas\", \"expedientes\", \"ventas\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceApi}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Índice como CLIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"mascotas-propietario\", \"saldo\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"usuarios\");",
+                  "    pm.expect(enlaces).to.not.include(\"ventas\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Índice sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Usuarios",
+      "item": [
+        {
+          "name": "Registrar un cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"usuarioId\", pm.response.json().id);",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"login\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/registro",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente.{{$timestamp}}@cliente.cl\",\n  \"password\": \"Clave{{$timestamp}}\",\n  \"nombre\": \"Camila\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"cambiar-rol\", \"eliminar\", \"actualizar\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila\",\n  \"apellido\": \"Soto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Asignar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/rol",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"VETERINARIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario sin historial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario con historial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(409);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios/2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CLIENTE no lista usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Mascotas",
+      "item": [
+        {
+          "name": "Registrar mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"mascotaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/mascotas/propietario/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Toby\",\n  \"especie\": \"Perro\",\n  \"sexo\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"propietario\", \"citas-mascota\", \"expedientes-mascota\", \"agendar-cita\", \"eliminar\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Toby\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Beagle\",\n  \"sexo\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar mascotas del propietario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/mascotas/propietario/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mascota sin historial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mascota con historial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/mascotas/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Citas y navegación por enlaces",
+      "item": [
+        {
+          "name": "Agendar cita",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Horario libre al azar dentro de los próximos años (evita choques al repetir la colección)",
+                  "const f = new Date(Date.now() + (30 + Math.floor(Math.random() * 1500)) * 86400000);",
+                  "f.setUTCHours(8 + Math.floor(Math.random() * 10), Math.random() < 0.5 ? 0 : 30, 0, 0);",
+                  "pm.collectionVariables.set(\"fechaHora\", f.toISOString().slice(0, 19));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"citaId\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"enlaceCita\", pm.response.json()._links[\"self\"].href);",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"mascota\", \"expedientes-mascota\", \"cancelar\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"completar\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"fechaHora\": \"{{fechaHora}}\",\n  \"motivo\": \"Control general\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar cita (sigue self)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"mascota\", \"expedientes-mascota\", \"veterinario\", \"cancelar\", \"completar\"]);",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceMascota\", pm.response.json()._links[\"mascota\"].href);",
+                  "pm.collectionVariables.set(\"enlaceExpedientes\", pm.response.json()._links[\"expedientes-mascota\"].href);",
+                  "pm.collectionVariables.set(\"enlaceVeterinario\", pm.response.json()._links[\"veterinario\"].href);",
+                  "pm.collectionVariables.set(\"enlaceCompletar\", pm.response.json()._links[\"completar\"].href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceCita}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "De la cita a su mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Es la mascota de la cita\", () => pm.expect(pm.response.json().nombre).to.eql(\"Luna\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceMascota}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "De la cita a los expedientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Trae los expedientes de la mascota\", () => pm.expect(pm.response.json()._embedded.expedientes).to.be.an(\"array\").that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceExpedientes}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "De la cita al veterinario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceVeterinario}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Completar cita (sigue completar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"self\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"cancelar\");",
+                  "    pm.expect(enlaces).to.not.include(\"completar\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{enlaceCompletar}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar una cita completada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/{{citaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agendar otra cita",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Horario libre al azar dentro de los próximos años (evita choques al repetir la colección)",
+                  "const f = new Date(Date.now() + (30 + Math.floor(Math.random() * 1500)) * 86400000);",
+                  "f.setUTCHours(8 + Math.floor(Math.random() * 10), Math.random() < 0.5 ? 0 : 30, 0, 0);",
+                  "pm.collectionVariables.set(\"fechaHora\", f.toISOString().slice(0, 19));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"citaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"fechaHora\": \"{{fechaHora}}\",\n  \"motivo\": \"Control general\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar cita",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Queda Cancelada\", () => pm.expect(pm.response.json().estado).to.eql(\"Cancelada\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"self\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"cancelar\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/{{citaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar citas paginadas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"next\", \"last\", \"crear\"]);",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceSiguiente\", pm.response.json()._links[\"next\"].href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas?size=1&sort=fechaHora,desc",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Página siguiente (sigue next)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"prev\", \"first\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceSiguiente}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Citas de una mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/mascota/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Citas de un veterinario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/veterinario/2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Citas entre fechas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/entre-fechas?inicio=2026-01-01T00:00:00&fin=2035-12-31T23:59:59",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cita con datos inválidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"fechaHora\": \"2020-01-01T10:00:00\",\n  \"motivo\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cita inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(404);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/999999",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Expedientes médicos",
+      "item": [
+        {
+          "name": "Registrar expediente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"expedienteId\", pm.response.json().id);",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"mascota\", \"expedientes-mascota\", \"citas-mascota\", \"veterinario\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"eliminar\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes?mascotaId=1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Control anual\",\n  \"diagnostico\": \"Sano\",\n  \"tratamiento\": \"Vacuna óctuple\",\n  \"observaciones\": \"Repetir el control en un año\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar expediente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"mascota\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"veterinario\");",
+                  "    pm.expect(enlaces).to.not.include(\"eliminar\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar expedientes paginados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Expedientes de una mascota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes/mascota/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CLIENTE no ve un expediente ajeno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes/2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar expediente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Productos",
+      "item": [
+        {
+          "name": "Agregar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"productoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/productos",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Collar {{$timestamp}}\",\n  \"descripcion\": \"Talla M\",\n  \"precio\": 5990,\n  \"stock\": 10,\n  \"categoria\": \"Accesorios\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"productos\", \"categoria\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"actualizar\");",
+                  "    pm.expect(enlaces).to.not.include(\"eliminar\");",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceCategoria\", pm.response.json()._links[\"categoria\"].href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos/{{productoId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Productos de la categoría (sigue categoria)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceCategoria}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/productos/{{productoId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Collar {{productoId}} reflectante\",\n  \"precio\": 6990,\n  \"stock\": 10,\n  \"categoria\": \"Accesorios\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Productos con stock bajo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos/stock-bajo?cantidad=100",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Ventas",
+      "item": [
+        {
+          "name": "Registrar venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"ventaId\", pm.response.json().id);",
+                  "pm.test(\"Detalle con cantidad, precio y enlace al producto\", () => {",
+                  "    const linea = pm.response.json().detalle[0];",
+                  "    pm.expect(linea.cantidad).to.eql(2);",
+                  "    pm.expect(linea.subtotal).to.eql(linea.precioUnitario * 2);",
+                  "    pm.expect(linea._links.producto.href).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceProducto\", pm.response.json().detalle[0]._links.producto.href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas?usuarioId=4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[{{productoId}}, {{productoId}}]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "De la venta al producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{enlaceProducto}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"cliente\", \"ventas-cliente\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"ventas\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ventas/{{ventaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ventas del cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ventas/usuario/4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte de ventas paginado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ventas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VETERINARIO no ve el reporte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ventas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Venta sin stock suficiente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas?usuarioId=4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[{{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}, {{productoId}}]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar producto vendido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(409);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos/{{productoId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar producto sin ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"productoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/productos",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Temporal {{$timestamp}}\",\n  \"precio\": 1000,\n  \"stock\": 1,\n  \"categoria\": \"Accesorios\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar producto sin ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos/{{productoId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Recompensas",
+      "item": [
+        {
+          "name": "Acumular puntos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"recompensaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 100,\n  \"descripcion\": \"Puntos por compra\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar saldo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"canjear\"]);",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceCanjear\", pm.response.json()._links[\"canjear\"].href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recompensas/usuario/4/saldo",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Canjear puntos (sigue canjear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.test(\"Es un CANJE\", () => pm.expect(pm.response.json().tipo).to.eql(\"CANJE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{enlaceCanjear}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 50,\n  \"descripcion\": \"Descuento en baño\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Canje mayor que el saldo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con el formato ErrorRespuesta\", () => {",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
+                  "    pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/4/canjes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 100000,\n  \"descripcion\": \"Excesivo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar movimiento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"saldo\", \"recompensas-usuario\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recompensas/{{recompensaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movimientos del cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recompensas/usuario/4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Acumular puntos por error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"recompensaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/4",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 1,\n  \"descripcion\": \"Registro erróneo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar movimiento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recompensas/{{recompensaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 Notificaciones",
+      "item": [
+        {
+          "name": "Enviar notificación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Location es el enlace self\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(pm.response.json()._links.self.href));",
+                  "pm.collectionVariables.set(\"notificacionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mensaje\": \"Recuerde la cita de control de Luna\",\n  \"tipo\": \"Recordatorio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar notificación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"marcar-leida\", \"eliminar\"]);",
+                  "});",
+                  "pm.collectionVariables.set(\"enlaceLeida\", pm.response.json()._links[\"marcar-leida\"].href);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notificaciones/{{notificacionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notificaciones no leídas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/3/no-leidas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar como leída (sigue marcar-leida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));",
+                  "pm.test(\"Enlaces según el rol y el estado\", () => {",
+                  "    const enlaces = Object.keys(pm.response.json()._links);",
+                  "    pm.expect(enlaces).to.include.members([\"eliminar\"]);",
+                  "    pm.expect(enlaces).to.not.include(\"marcar-leida\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{enlaceLeida}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notificaciones del usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es HAL y trae enlaces\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\");",
+                  "    pm.expect(pm.response.json()._links).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Existe _links.self.href\", () => pm.expect(pm.response.json()._links.self.href).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar notificación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Sin cuerpo\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/notificaciones/{{notificacionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenVeterinario",
+      "value": ""
+    },
+    {
+      "key": "tokenAna",
+      "value": ""
+    },
+    {
+      "key": "tokenBruno",
+      "value": ""
+    },
+    {
+      "key": "enlaceApi",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "mascotaId",
+      "value": ""
+    },
+    {
+      "key": "citaId",
+      "value": ""
+    },
+    {
+      "key": "expedienteId",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    },
+    {
+      "key": "ventaId",
+      "value": ""
+    },
+    {
+      "key": "recompensaId",
+      "value": ""
+    },
+    {
+      "key": "notificacionId",
+      "value": ""
+    },
+    {
+      "key": "fechaHora",
+      "value": ""
+    },
+    {
+      "key": "enlaceCita",
+      "value": ""
+    },
+    {
+      "key": "enlaceMascota",
+      "value": ""
+    },
+    {
+      "key": "enlaceExpedientes",
+      "value": ""
+    },
+    {
+      "key": "enlaceVeterinario",
+      "value": ""
+    },
+    {
+      "key": "enlaceCompletar",
+      "value": ""
+    },
+    {
+      "key": "enlaceSiguiente",
+      "value": ""
+    },
+    {
+      "key": "enlaceCategoria",
+      "value": ""
+    },
+    {
+      "key": "enlaceProducto",
+      "value": ""
+    },
+    {
+      "key": "enlaceCanjear",
+      "value": ""
+    },
+    {
+      "key": "enlaceLeida",
+      "value": ""
+    }
+  ]
+}
