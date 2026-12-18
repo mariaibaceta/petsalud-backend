@@ -26,6 +26,7 @@ import java.util.UUID;
 @Component
 public class JwtUtil {
 
+    /** Nombre del claim que lleva el rol del usuario. */
     public static final String CLAIM_ROL = "rol";
     private static final int MIN_BYTES_SECRETO = 32; // 256 bits, requisito de HS256 (RFC 7518 §3.2)
 
@@ -33,6 +34,14 @@ public class JwtUtil {
     private final Duration expiracion;
     private final String emisor;
 
+    /**
+     * Crea el componente y valida el secreto al arrancar.
+     *
+     * @param secretoBase64 valor de JWT_SECRET, en Base64
+     * @param expiracionMinutos vigencia de los tokens
+     * @param emisor valor del claim {@code iss}
+     * @throws IllegalStateException si el secreto falta, no es Base64 o tiene menos de 256 bits
+     */
     public JwtUtil(@Value("${seguridad.jwt.secreto}") String secretoBase64,
                    @Value("${seguridad.jwt.expiracion-minutos}") long expiracionMinutos,
                    @Value("${seguridad.jwt.emisor}") String emisor) {
@@ -86,6 +95,11 @@ public class JwtUtil {
                 .getPayload();
     }
 
+    /**
+     * Vigencia de los tokens, que se informa al cliente en el login.
+     *
+     * @return segundos de validez de un token
+     */
     public long getExpiracionSegundos() {
         return expiracion.toSeconds();
     }

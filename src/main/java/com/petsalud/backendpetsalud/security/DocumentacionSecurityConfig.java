@@ -22,6 +22,16 @@ public class DocumentacionSecurityConfig {
             + "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
             + "frame-ancestors 'none'";
 
+    /**
+     * Cadena de Swagger UI y {@code /v3/api-docs}. Se evalúa primero ({@code @Order(1)}) para que no le aplique la
+     * CSP de la API, que impediría cargar Swagger UI.
+     *
+     * @param http configurador de seguridad
+     * @param entryPoint respuesta 401 en JSON
+     * @param accessDeniedHandler respuesta 403 en JSON
+     * @return cadena de filtros de la documentación
+     * @throws Exception si la configuración falla
+     */
     @Bean
     @Order(1)
     public SecurityFilterChain documentacionFilterChain(HttpSecurity http, JwtAuthenticationEntryPoint entryPoint,

@@ -14,6 +14,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link MascotaService}: asigna el propietario y protege el historial clínico al
+ * eliminar (D5).
+ */
 @Service
 public class MascotaServiceImpl implements MascotaService {
 
@@ -22,6 +26,7 @@ public class MascotaServiceImpl implements MascotaService {
     private final CitaRepository citaRepository;
     private final ExpedienteMedicoRepository expedienteMedicoRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public MascotaServiceImpl(MascotaRepository mascotaRepository, UsuarioRepository usuarioRepository,
                               CitaRepository citaRepository, ExpedienteMedicoRepository expedienteMedicoRepository) {
         this.mascotaRepository = mascotaRepository;

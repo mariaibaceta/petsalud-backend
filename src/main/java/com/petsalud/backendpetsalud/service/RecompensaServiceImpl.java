@@ -15,6 +15,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link RecompensaService}. El saldo no se guarda: se recalcula desde los
+ * movimientos, así que eliminar un movimiento erróneo lo corrige sin pasos extra.
+ */
 @Service
 public class RecompensaServiceImpl implements RecompensaService {
 
@@ -22,6 +26,7 @@ public class RecompensaServiceImpl implements RecompensaService {
 
     private final UsuarioRepository usuarioRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public RecompensaServiceImpl(RecompensaRepository recompensaRepository, UsuarioRepository usuarioRepository) {
         this.recompensaRepository = recompensaRepository;
         this.usuarioRepository = usuarioRepository;

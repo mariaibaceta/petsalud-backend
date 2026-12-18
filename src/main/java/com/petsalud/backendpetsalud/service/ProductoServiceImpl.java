@@ -10,18 +10,20 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/** Implementación de {@link ProductoService}: mantiene el catálogo con nombres únicos. */
 @Service
 public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public ProductoServiceImpl(ProductoRepository productoRepository) {
         this.productoRepository = productoRepository;
     }
 
     @Override
     public Producto agregarProducto(Producto producto) {
-        // Verificar si el producto ya existe
+        // El nombre identifica al producto en el catálogo: un duplicado se rechaza con 400 antes de guardar
         Optional<Producto> productoExistente = productoRepository.findByNombre(producto.getNombre());
         if (productoExistente.isPresent()) {
             throw new ReglaNegocioException("El producto ya existe");

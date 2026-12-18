@@ -15,10 +15,23 @@ public class EscritorErrorJson {
 
     private final JsonMapper jsonMapper;
 
+    /**
+     * Crea el escritor con el mapeador JSON de la aplicación, para que los errores de los filtros tengan el mismo
+     * formato que los de los controladores.
+     *
+     * @param jsonMapper mapeador JSON configurado por Spring Boot
+     */
     public EscritorErrorJson(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
     }
 
+    /**
+     * Escribe el error como JSON en UTF-8 con su código HTTP.
+     *
+     * @param response respuesta HTTP
+     * @param error error que se envía
+     * @throws IOException si no se puede escribir la respuesta
+     */
     public void escribir(HttpServletResponse response, ErrorRespuesta error) throws IOException {
         response.setStatus(error.status());
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

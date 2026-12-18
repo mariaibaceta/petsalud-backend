@@ -57,6 +57,7 @@ public class VentaController {
     private final VentaEnsamblador ensamblador;
     private final PagedResourcesAssembler<Venta> paginador;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public VentaController(VentaService ventaService, VentaEnsamblador ensamblador, PagedResourcesAssembler<Venta> paginador) {
         this.ventaService = ventaService;
         this.ensamblador = ensamblador;
@@ -88,6 +89,13 @@ public class VentaController {
         return Respuestas.creado(ensamblador.toModel(ventaService.realizarVenta(usuarioId, productosIds)));
     }
 
+    /**
+     * Devuelve una venta con su detalle.
+     *
+     * @param id identificador de la venta
+     * @return la venta con sus enlaces
+     * @throws RecursoNoEncontradoException si la venta no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerVentaPorId", summary = "Consultar una venta",
             description = "Devuelve la venta con su detalle; cada línea enlaza a su producto. Un CLIENTE solo ve sus "
                     + "compras.")
@@ -106,6 +114,12 @@ public class VentaController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada"));
     }
 
+    /**
+     * Lista el historial de compras de un cliente.
+     *
+     * @param usuarioId cliente
+     * @return colección HAL de ventas
+     */
     @Operation(operationId = "listarVentasPorUsuario", summary = "Listar las ventas de un cliente",
             description = "Historial de compras del usuario. Un CLIENTE solo consulta las suyas.")
     @ApiResponses({

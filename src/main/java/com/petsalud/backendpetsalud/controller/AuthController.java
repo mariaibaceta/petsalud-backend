@@ -49,6 +49,7 @@ public class AuthController {
     private final IntentosLoginService intentos;
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el controlador con el gestor de autenticación, el emisor de JWT, el control de intentos y la auditoría. */
     public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil,
                           IntentosLoginService intentos, AuditoriaSeguridad auditoria) {
         this.authenticationManager = authenticationManager;
@@ -57,6 +58,18 @@ public class AuthController {
         this.auditoria = auditoria;
     }
 
+    /**
+     * Autentica al usuario y emite su JWT.
+     * <p>
+     * El bloqueo por intentos se revisa antes de validar la contraseña: así, quien está bloqueado no puede seguir
+     * probando claves. Cualquier fallo se convierte en el mismo {@link BadCredentialsException} genérico, para no
+     * revelar si el correo existe.
+     *
+     * @param solicitud correo y contraseña
+     * @param request solicitud HTTP, de la que se toma la IP para el bloqueo y la auditoría
+     * @return token Bearer con su vigencia y enlaces al perfil y al punto de entrada
+     * @throws CuentaBloqueadaException si el correo o la IP están bloqueados (429)
+     */
     @Operation(operationId = "login", summary = "Iniciar sesión",
             description = "Endpoint público. Devuelve un JWT y enlaces al perfil y al punto de entrada. 5 intentos "
                     + "fallidos por correo, o 20 por IP, bloquean el acceso 15 minutos.")

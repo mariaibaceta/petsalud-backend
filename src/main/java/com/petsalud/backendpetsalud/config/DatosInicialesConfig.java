@@ -27,6 +27,7 @@ public class DatosInicialesConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(DatosInicialesConfig.class);
 
+    /** Carga los datos solo si no hay usuarios, para no duplicarlos en cada arranque contra MySQL. */
     @Bean
     CommandLineRunner cargarDatosIniciales(UsuarioRepository usuarios, MascotaRepository mascotas,
                                            ExpedienteMedicoRepository expedientes, ProductoRepository productos,

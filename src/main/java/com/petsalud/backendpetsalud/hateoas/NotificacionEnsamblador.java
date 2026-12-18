@@ -24,10 +24,17 @@ public class NotificacionEnsamblador implements RepresentationModelAssembler<Not
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public NotificacionEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte la notificación en un modelo HAL. Marcar como leída solo se ofrece si aún no lo está.
+     *
+     * @param notificacion entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<NotificacionResponse> toModel(Notificacion notificacion) {
         Long id = notificacion.getId();

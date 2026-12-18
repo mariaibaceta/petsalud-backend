@@ -23,6 +23,10 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Implementación de {@link VentaService}: venta transaccional con validación previa del stock (D6) y
+ * precio histórico en cada línea.
+ */
 @Service
 public class VentaServiceImpl implements VentaService {
 
@@ -30,6 +34,7 @@ public class VentaServiceImpl implements VentaService {
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public VentaServiceImpl(VentaRepository ventaRepository, UsuarioRepository usuarioRepository, ProductoRepository productoRepository) {
         this.ventaRepository = ventaRepository;
         this.usuarioRepository = usuarioRepository;

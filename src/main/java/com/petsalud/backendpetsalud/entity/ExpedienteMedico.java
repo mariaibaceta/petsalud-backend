@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Registro clínico de una atención: descripción, diagnóstico, tratamiento y observaciones.
+ * <p>
+ * Es información sensible: un CLIENTE solo ve los registros de sus mascotas. La fecha la asigna el servidor.
+ */
 @Entity
 @Table(name = "expedientes_medicos")
 @Getter

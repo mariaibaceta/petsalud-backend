@@ -47,12 +47,20 @@ public class RecompensaController {
     private final RecompensaEnsamblador ensamblador;
     private final SesionActual sesion;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public RecompensaController(RecompensaService recompensaService, RecompensaEnsamblador ensamblador, SesionActual sesion) {
         this.recompensaService = recompensaService;
         this.ensamblador = ensamblador;
         this.sesion = sesion;
     }
 
+    /**
+     * Registra una acumulación de puntos para un cliente.
+     *
+     * @param usuarioId cliente que recibe los puntos
+     * @param solicitud puntos y motivo
+     * @return 201 con el movimiento creado
+     */
     @Operation(operationId = "agregarRecompensa", summary = "Acumular puntos",
             description = "Registra una acumulación de puntos para el cliente. Solo VETERINARIO y ADMIN.")
     @ApiResponses({
@@ -73,6 +81,13 @@ public class RecompensaController {
                 recompensaService.agregarRecompensa(usuarioId, solicitud.aEntidad())));
     }
 
+    /**
+     * Registra un canje de puntos. Si supera el saldo, responde 400 y no guarda nada.
+     *
+     * @param usuarioId cliente que canjea
+     * @param solicitud puntos y motivo
+     * @return 201 con el canje registrado
+     */
     @Operation(operationId = "canjearPuntos", summary = "Canjear puntos",
             description = "Registra un canje y lo descuenta del saldo. Si supera el saldo, responde 400 y no guarda "
                     + "nada. Un CLIENTE solo canjea sus puntos.")
@@ -93,6 +108,13 @@ public class RecompensaController {
         return Respuestas.creado(ensamblador.toModel(recompensaService.canjearPuntos(usuarioId, solicitud.aEntidad())));
     }
 
+    /**
+     * Devuelve el saldo de puntos. El enlace {@code canjear} solo aparece si hay saldo, para no ofrecer una acción
+     * que fallaría.
+     *
+     * @param usuarioId cliente dueño de los puntos
+     * @return saldo con sus enlaces
+     */
     @Operation(operationId = "obtenerSaldo", summary = "Consultar el saldo de puntos",
             description = "Puntos acumulados, canjeados y disponibles. Un CLIENTE solo consulta su saldo.")
     @ApiResponses({
@@ -119,6 +141,13 @@ public class RecompensaController {
         return ResponseEntity.ok(modelo);
     }
 
+    /**
+     * Devuelve un movimiento de puntos (acumulación o canje).
+     *
+     * @param id identificador del movimiento
+     * @return el movimiento con sus enlaces
+     * @throws RecursoNoEncontradoException si no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerRecompensaPorId", summary = "Consultar un movimiento de puntos",
             description = "Devuelve una acumulación o un canje. Un CLIENTE solo ve sus movimientos.")
     @ApiResponses({
@@ -136,6 +165,12 @@ public class RecompensaController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Recompensa no encontrada"));
     }
 
+    /**
+     * Lista los movimientos de puntos de un cliente.
+     *
+     * @param usuarioId cliente dueño de los puntos
+     * @return colección HAL de movimientos
+     */
     @Operation(operationId = "listarRecompensasPorUsuario", summary = "Listar los movimientos de puntos de un cliente",
             description = "Acumulaciones y canjes del usuario. Un CLIENTE solo consulta los suyos.")
     @ApiResponses({
@@ -159,6 +194,12 @@ public class RecompensaController {
         return ResponseEntity.ok(modelo);
     }
 
+    /**
+     * Elimina un movimiento registrado por error. El saldo se corrige solo, porque se calcula desde los movimientos.
+     *
+     * @param id identificador del movimiento
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarRecompensa", summary = "Eliminar un movimiento de puntos",
             description = "Elimina una acumulación o un canje registrado por error; el saldo se recalcula. Solo ADMIN.")
     @ApiResponses({

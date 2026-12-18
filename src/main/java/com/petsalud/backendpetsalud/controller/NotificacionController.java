@@ -51,12 +51,20 @@ public class NotificacionController {
     private final NotificacionEnsamblador ensamblador;
     private final SesionActual sesion;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public NotificacionController(NotificacionService notificacionService, NotificacionEnsamblador ensamblador, SesionActual sesion) {
         this.notificacionService = notificacionService;
         this.ensamblador = ensamblador;
         this.sesion = sesion;
     }
 
+    /**
+     * Envía una notificación al usuario; queda no leída y con la fecha del servidor.
+     *
+     * @param usuarioId destinatario
+     * @param solicitud mensaje y tipo
+     * @return 201 con la notificación creada
+     */
     @Operation(operationId = "enviarNotificacion", summary = "Enviar una notificación",
             description = "Crea una notificación no leída para el usuario. Solo VETERINARIO y ADMIN.")
     @ApiResponses({
@@ -77,6 +85,13 @@ public class NotificacionController {
                 notificacionService.enviarNotificacion(usuarioId, solicitud.aEntidad())));
     }
 
+    /**
+     * Devuelve una notificación.
+     *
+     * @param id identificador de la notificación
+     * @return la notificación con sus enlaces
+     * @throws RecursoNoEncontradoException si no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerNotificacionPorId", summary = "Consultar una notificación",
             description = "Un CLIENTE solo ve las suyas.")
     @ApiResponses({
@@ -94,6 +109,12 @@ public class NotificacionController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Notificación no encontrada"));
     }
 
+    /**
+     * Lista las notificaciones de un usuario, leídas y no leídas.
+     *
+     * @param usuarioId destinatario
+     * @return colección HAL de notificaciones
+     */
     @Operation(operationId = "listarNotificacionesPorUsuario", summary = "Listar las notificaciones de un usuario",
             description = "Leídas y no leídas. Un CLIENTE solo consulta las suyas.")
     @ApiResponses({
@@ -110,6 +131,12 @@ public class NotificacionController {
                 linkTo(methodOn(NotificacionController.class).listarNotificacionesPorUsuario(usuarioId)).withSelfRel());
     }
 
+    /**
+     * Lista solo las notificaciones no leídas de un usuario.
+     *
+     * @param usuarioId destinatario
+     * @return colección HAL de notificaciones
+     */
     @Operation(operationId = "listarNotificacionesNoLeidas", summary = "Listar las notificaciones no leídas de un usuario",
             description = "Un CLIENTE solo consulta las suyas.")
     @ApiResponses({
@@ -126,6 +153,13 @@ public class NotificacionController {
                 linkTo(methodOn(NotificacionController.class).listarNotificacionesNoLeidas(usuarioId)).withSelfRel());
     }
 
+    /**
+     * Marca una notificación como leída. Un VETERINARIO puede consultarla, pero solo el destinatario o un ADMIN la
+     * modifican.
+     *
+     * @param id identificador de la notificación
+     * @return la notificación actualizada
+     */
     @Operation(operationId = "marcarComoLeida", summary = "Marcar una notificación como leída",
             description = "Devuelve la notificación actualizada. Puede hacerlo el destinatario o un ADMIN.")
     @ApiResponses({
@@ -142,6 +176,12 @@ public class NotificacionController {
         return ResponseEntity.ok(ensamblador.toModel(notificacionService.marcarComoLeida(id)));
     }
 
+    /**
+     * Elimina una notificación. Solo el destinatario o un ADMIN.
+     *
+     * @param id identificador de la notificación
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarNotificacion", summary = "Eliminar una notificación",
             description = "Puede hacerlo el destinatario o un ADMIN.")
     @ApiResponses({

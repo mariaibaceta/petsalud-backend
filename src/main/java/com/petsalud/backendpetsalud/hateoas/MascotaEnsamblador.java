@@ -27,10 +27,18 @@ public class MascotaEnsamblador implements RepresentationModelAssembler<Mascota,
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public MascotaEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte la mascota en un modelo HAL. Eliminar solo aparece para el ADMIN o el dueño, igual que la regla de
+     * {@code @PreAuthorize}.
+     *
+     * @param mascota entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<MascotaResponse> toModel(Mascota mascota) {
         Long id = mascota.getId();

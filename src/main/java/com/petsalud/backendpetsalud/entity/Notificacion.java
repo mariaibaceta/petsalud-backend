@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/** Aviso dirigido a un usuario. */
 @Entity
 @Table(name = "notificaciones")
 @Getter
@@ -26,7 +27,8 @@ public class Notificacion {
     @Column(length = 300)
     private String mensaje;
 
-    private String tipo; // Ejemplos: "Promoción", "Recordatorio", "Evento"
+    /** Tipo de aviso: Promoción, Recordatorio, Evento o Adopción (los valida {@code NotificacionRequest}). */
+    private String tipo;
 
     private LocalDateTime fecha;
 

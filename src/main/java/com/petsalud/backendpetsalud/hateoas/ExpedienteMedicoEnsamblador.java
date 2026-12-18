@@ -26,10 +26,18 @@ public class ExpedienteMedicoEnsamblador implements RepresentationModelAssembler
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public ExpedienteMedicoEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte el expediente en un modelo HAL. El veterinario y el listado global se muestran solo al personal, y
+     * eliminar, solo al ADMIN.
+     *
+     * @param expedienteMedico entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<ExpedienteResponse> toModel(ExpedienteMedico expedienteMedico) {
         Long id = expedienteMedico.getId();

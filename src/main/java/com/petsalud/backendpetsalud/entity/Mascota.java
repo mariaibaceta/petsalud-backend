@@ -10,6 +10,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Mascota de un cliente. Sus citas y expedientes se mapean sin cascada, para que el historial clínico no se
+ * pierda al eliminarla (D5).
+ */
 @Entity
 @Table(name = "mascotas")
 @Getter

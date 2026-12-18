@@ -17,6 +17,7 @@ public final class UsuarioDtos {
     private UsuarioDtos() {
     }
 
+    /** Datos del registro público. No incluye rol ni id: la cuenta siempre se crea como CLIENTE. */
     public record RegistroRequest(
             @Schema(description = "Correo, único en el sistema", example = "camila@cliente.cl")
             @NotBlank @Email @Size(max = 120) String email,
@@ -33,6 +34,7 @@ public final class UsuarioDtos {
             @Size(max = 150) @TextoSeguro String direccion) {
     }
 
+    /** Datos personales que el usuario puede cambiar; el correo, la contraseña y el rol quedan fuera. */
     public record ActualizarUsuarioRequest(
             @Schema(description = "Nombre", example = "Ana")
             @NotBlank @Size(max = 60) @TextoSeguro String nombre,
@@ -44,6 +46,7 @@ public final class UsuarioDtos {
             @Size(max = 150) @TextoSeguro String direccion) {
     }
 
+    /** Nuevo rol que asigna un ADMIN. */
     public record CambioRolRequest(
             @Schema(description = "Nuevo rol del usuario", example = "VETERINARIO")
             @NotNull Rol rol) {
@@ -66,6 +69,12 @@ public final class UsuarioDtos {
             String direccion,
             @Schema(description = "Rol del usuario", example = "CLIENTE")
             Rol rol) {
+        /**
+         * Convierte la entidad en su vista pública.
+         *
+         * @param u usuario
+         * @return respuesta sin contraseña ni relaciones
+         */
         public static UsuarioResponse de(Usuario u) {
             return new UsuarioResponse(u.getId(), u.getEmail(), u.getNombre(), u.getApellido(), u.getTelefono(),
                     u.getDireccion(), u.getRol());

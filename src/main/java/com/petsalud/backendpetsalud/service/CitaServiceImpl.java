@@ -19,6 +19,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link CitaService}: control de horario (D1), ciclo de vida (D2) y cancelación
+ * sin borrado (D3).
+ */
 @Service
 public class CitaServiceImpl implements CitaService {
 
@@ -29,9 +33,11 @@ public class CitaServiceImpl implements CitaService {
     private final CitaRepository citaRepository;
     private final MascotaRepository mascotaRepository;
     private final UsuarioRepository usuarioRepository;
+
     /** Duración de una cita (propiedad citas.duracion-minutos, 30 por defecto). */
     private final Duration duracionCita;
 
+    /** Crea el servicio con sus repositorios y la duración de cada cita ({@code citas.duracion-minutos}). */
     public CitaServiceImpl(CitaRepository citaRepository, MascotaRepository mascotaRepository, UsuarioRepository usuarioRepository,
                            @Value("${citas.duracion-minutos:30}") long duracionMinutos) {
         this.citaRepository = citaRepository;

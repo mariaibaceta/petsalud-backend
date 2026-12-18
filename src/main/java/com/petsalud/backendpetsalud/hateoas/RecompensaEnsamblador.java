@@ -22,10 +22,17 @@ public class RecompensaEnsamblador implements RepresentationModelAssembler<Recom
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public RecompensaEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte el movimiento de puntos en un modelo HAL. Eliminar solo se ofrece al ADMIN.
+     *
+     * @param recompensa entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<RecompensaResponse> toModel(Recompensa recompensa) {
         Long id = recompensa.getId();

@@ -18,9 +18,24 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface TextoSeguro {
+    /**
+     * Mensaje que se devuelve cuando el texto contiene HTML o código.
+     *
+     * @return mensaje de error
+     */
     String message() default "contiene HTML o código no permitido";
 
+    /**
+     * Grupos de validación (estándar de Bean Validation).
+     *
+     * @return grupos
+     */
     Class<?>[] groups() default {};
 
+    /**
+     * Metadatos adicionales (estándar de Bean Validation).
+     *
+     * @return carga asociada
+     */
     Class<? extends Payload>[] payload() default {};
 }

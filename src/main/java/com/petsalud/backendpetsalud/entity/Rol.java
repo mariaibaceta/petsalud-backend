@@ -10,7 +10,10 @@ package com.petsalud.backendpetsalud.entity;
  * Spring Security los expone como autoridades con prefijo {@code ROLE_} (p. ej. {@code ROLE_ADMIN}).
  */
 public enum Rol {
+    /** Dueño de mascotas; solo accede a sus propios datos. */
     CLIENTE,
+    /** Personal clínico; atiende citas y registra expedientes. */
     VETERINARIO,
+    /** Administración; reportes, eliminaciones y asignación de roles. */
     ADMIN
 }

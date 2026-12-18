@@ -37,3 +37,6 @@ build/
 *.env
 !.env.example
 logs/
+
+### Exportaciones del código para herramientas externas: nunca se versionan ###
+codigo_*.xml

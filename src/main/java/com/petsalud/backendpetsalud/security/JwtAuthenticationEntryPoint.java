@@ -19,11 +19,16 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     private final EscritorErrorJson escritor;
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el punto de entrada con el escritor de errores JSON y la auditoría. */
     public JwtAuthenticationEntryPoint(EscritorErrorJson escritor, AuditoriaSeguridad auditoria) {
         this.escritor = escritor;
         this.auditoria = auditoria;
     }
 
+    /**
+     * Responde 401 en JSON con la cabecera {@code WWW-Authenticate: Bearer}. Distingue el token ausente del inválido;
+     * el inválido ya lo registró el filtro, así que aquí no se duplica el evento.
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {

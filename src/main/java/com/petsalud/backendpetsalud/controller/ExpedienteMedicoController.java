@@ -57,6 +57,7 @@ public class ExpedienteMedicoController {
     private final PagedResourcesAssembler<ExpedienteMedico> paginador;
     private final SesionActual sesion;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public ExpedienteMedicoController(ExpedienteMedicoService expedienteMedicoService, ExpedienteMedicoEnsamblador ensamblador,
             PagedResourcesAssembler<ExpedienteMedico> paginador, SesionActual sesion) {
         this.expedienteMedicoService = expedienteMedicoService;
@@ -90,6 +91,12 @@ public class ExpedienteMedicoController {
                 expedienteMedicoService.agregarRegistro(mascotaId, veterinarioId, solicitud.aEntidad(), actual.getId())));
     }
 
+    /**
+     * Lista todos los expedientes, paginados, para el personal de la clínica.
+     *
+     * @param pagina número, tamaño y orden; solo se ordena por id o fecha
+     * @return página HAL de expedientes
+     */
     @Operation(operationId = "listarRegistros", summary = "Listar todos los expedientes",
             description = "Listado paginado de todos los expedientes. Solo VETERINARIO y ADMIN. Se puede ordenar por id "
                     + "o fecha.")
@@ -108,6 +115,14 @@ public class ExpedienteMedicoController {
         return ResponseEntity.ok(modelo);
     }
 
+    /**
+     * Devuelve un expediente médico. Es información sensible: un CLIENTE solo accede a los de sus mascotas y, si el
+     * expediente no es suyo o no existe, recibe 403.
+     *
+     * @param id identificador del expediente
+     * @return el expediente con sus enlaces
+     * @throws RecursoNoEncontradoException si el expediente no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerRegistroPorId", summary = "Consultar un expediente",
             description = "Devuelve el expediente con enlaces a la mascota y a su historial. Un CLIENTE solo ve los "
                     + "expedientes de sus mascotas.")
@@ -126,6 +141,13 @@ public class ExpedienteMedicoController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Registro médico no encontrado"));
     }
 
+    /**
+     * Lista el historial clínico de una mascota. Los enlaces para registrar y al listado global solo se ofrecen al
+     * personal.
+     *
+     * @param mascotaId identificador de la mascota
+     * @return colección HAL de expedientes
+     */
     @Operation(operationId = "listarRegistrosPorMascota", summary = "Listar los expedientes de una mascota",
             description = "Historial clínico de la mascota. Un CLIENTE solo consulta sus mascotas.")
     @ApiResponses({
@@ -150,6 +172,12 @@ public class ExpedienteMedicoController {
         return ResponseEntity.ok(modelo);
     }
 
+    /**
+     * Elimina un expediente de forma definitiva. Solo ADMIN.
+     *
+     * @param id identificador del expediente
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarRegistro", summary = "Eliminar un expediente",
             description = "Elimina el registro clínico de forma definitiva. Solo ADMIN.")
     @ApiResponses({

@@ -200,8 +200,8 @@
 							<goal>report</goal>
 						</goals>
 					</execution>
-					<!-- Umbral mínimo (fijado tras medir, 27-11-2026) para los servicios de las 4 entidades evaluadas.
-					     Se aplica en ./mvnw verify: si la cobertura baja, el build falla. -->
+					<!-- Umbral mínimo (fijado tras medir, 27-11-2026) para los servicios de las 4 entidades evaluadas en la S6,
+					     más RecompensaServiceImpl desde la S8. Se aplica en ./mvnw verify: si la cobertura baja, el build falla. -->
 					<execution>
 						<id>umbral-cobertura</id>
 						<phase>verify</phase>
@@ -265,6 +265,31 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+			<!-- Documentación del código (EFT): ./mvnw javadoc:javadoc genera target/reports/apidocs/index.html.
+			     No se ejecuta en verify ni se publica; versión fijada por el parent. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<configuration>
+					<doctitle>Clínica PetSalud: documentación del código del backend</doctitle>
+					<windowtitle>Clínica PetSalud: documentación del código</windowtitle>
+					<bottom>Clínica PetSalud · Desarrollo Backend II (PBY2202) · María Ibaceta Jofre</bottom>
+					<locale>es</locale>
+					<show>protected</show>
+					<!-- Revisa la sintaxis, el HTML y las referencias de los comentarios. Se excluye "missing" porque no se
+					     exige @param ni @return donde no aportan (componentes de records ya descritos con @Schema y
+					     constructores de inyección), y porque los constructores que genera Lombok no son visibles para javadoc. -->
+					<doclint>all,-missing</doclint>
+					<failOnWarnings>false</failOnWarnings>
+					<additionalOptions>
+						<additionalOption>-Xmaxwarns</additionalOption>
+						<additionalOption>2000</additionalOption>
+					</additionalOptions>
+					<links>
+						<link>https://docs.oracle.com/en/java/javase/17/docs/api/</link>
+					</links>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

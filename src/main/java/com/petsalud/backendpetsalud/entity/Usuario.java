@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Usuario del sistema: cliente, veterinario o administrador.
+ * <p>
+ * El correo es único y se guarda en minúsculas; la contraseña, solo como hash BCrypt.
+ */
 @Entity
 @Table(name = "usuarios")
 @Getter

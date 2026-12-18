@@ -11,6 +11,7 @@ public final class AuthDtos {
     private AuthDtos() {
     }
 
+    /** Credenciales del login. El máximo de 72 caracteres de la contraseña es el límite que procesa BCrypt. */
     public record LoginRequest(
             @Schema(description = "Correo del usuario", example = "ana@cliente.cl")
             @NotBlank @Email @Size(max = 120) String email,

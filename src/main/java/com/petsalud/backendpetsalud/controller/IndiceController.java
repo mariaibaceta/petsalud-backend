@@ -32,10 +32,20 @@ public class IndiceController {
 
     private final SesionActual sesion;
 
+    /** Crea el controlador con el acceso a la sesión actual, que decide los enlaces según el rol. */
     public IndiceController(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Devuelve el punto de entrada de la API con los enlaces que el usuario autenticado puede usar.
+     * <p>
+     * El personal recibe las colecciones globales; un CLIENTE, sus propios datos (mascotas, compras y puntos); solo
+     * el ADMIN ve el reporte de ventas.
+     *
+     * @param actual usuario autenticado, que Spring toma del JWT
+     * @return índice HAL según el rol
+     */
     @Operation(operationId = "obtenerIndice", summary = "Punto de entrada de la API",
             description = "Enlaces a las colecciones y recursos que el usuario autenticado puede usar. Cambian según el "
                     + "rol.")

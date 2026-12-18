@@ -45,11 +45,19 @@ public class MascotaController {
     private final MascotaService mascotaService;
     private final MascotaEnsamblador ensamblador;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public MascotaController(MascotaService mascotaService, MascotaEnsamblador ensamblador) {
         this.mascotaService = mascotaService;
         this.ensamblador = ensamblador;
     }
 
+    /**
+     * Registra una mascota para un propietario. Un CLIENTE solo puede indicarse a sí mismo como propietario.
+     *
+     * @param propietarioId usuario dueño de la mascota
+     * @param solicitud datos de la mascota
+     * @return 201 con la mascota creada y la cabecera Location
+     */
     @Operation(operationId = "registrarMascota", summary = "Registrar una mascota",
             description = "Crea una mascota para el propietario indicado. Un CLIENTE solo registra mascotas propias.")
     @ApiResponses({
@@ -70,6 +78,13 @@ public class MascotaController {
                 mascotaService.registrarMascota(solicitud.aEntidad(), propietarioId)));
     }
 
+    /**
+     * Devuelve una mascota.
+     *
+     * @param id identificador de la mascota
+     * @return la mascota con enlaces a su dueño, sus citas y sus expedientes
+     * @throws RecursoNoEncontradoException si la mascota no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerMascotaPorId", summary = "Consultar una mascota",
             description = "Devuelve la mascota con enlaces a su dueño, sus citas y sus expedientes. Un CLIENTE solo ve "
                     + "sus mascotas.")
@@ -88,6 +103,13 @@ public class MascotaController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Mascota no encontrada"));
     }
 
+    /**
+     * Reemplaza los datos de una mascota; el propietario no cambia.
+     *
+     * @param id identificador de la mascota
+     * @param solicitud nuevos datos
+     * @return la mascota actualizada
+     */
     @Operation(operationId = "actualizarMascota", summary = "Actualizar una mascota",
             description = "Reemplaza los datos de la mascota; el propietario no cambia. Un CLIENTE solo actualiza las "
                     + "suyas.")
@@ -106,6 +128,12 @@ public class MascotaController {
         return ResponseEntity.ok(ensamblador.toModel(mascotaService.actualizarMascota(id, solicitud.aEntidad())));
     }
 
+    /**
+     * Elimina una mascota sin historial clínico. La regla es ADMIN o el dueño: un VETERINARIO no elimina mascotas.
+     *
+     * @param id identificador de la mascota
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarMascota", summary = "Eliminar una mascota",
             description = "Solo si no tiene citas ni expedientes; con historial clínico responde 400. Puede hacerlo un "
                     + "ADMIN o el dueño.")
@@ -123,6 +151,12 @@ public class MascotaController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Lista las mascotas de un propietario.
+     *
+     * @param propietarioId usuario dueño
+     * @return colección HAL de mascotas
+     */
     @Operation(operationId = "listarMascotasPorPropietario", summary = "Listar las mascotas de un propietario",
             description = "Mascotas del usuario indicado. Un CLIENTE solo consulta las suyas.")
     @ApiResponses({

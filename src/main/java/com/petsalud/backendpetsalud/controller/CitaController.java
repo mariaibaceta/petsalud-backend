@@ -61,6 +61,7 @@ public class CitaController {
     private final PagedResourcesAssembler<Cita> paginador;
     private final SesionActual sesion;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public CitaController(CitaService citaService, CitaEnsamblador ensamblador, PagedResourcesAssembler<Cita> paginador,
             SesionActual sesion) {
         this.citaService = citaService;
@@ -90,6 +91,12 @@ public class CitaController {
                 solicitud.veterinarioId(), solicitud.fechaHora(), solicitud.motivo())));
     }
 
+    /**
+     * Lista todas las citas, paginadas, para el personal de la clínica.
+     *
+     * @param pagina número, tamaño y orden; solo se ordena por id, fechaHora o estado
+     * @return página HAL de citas con enlaces de navegación y el enlace para agendar
+     */
     @Operation(operationId = "listarCitas", summary = "Listar todas las citas",
             description = "Listado paginado de todas las citas. Solo VETERINARIO y ADMIN. Se puede ordenar por id, "
                     + "fechaHora o estado.")
@@ -110,6 +117,16 @@ public class CitaController {
         return ResponseEntity.ok(modelo);
     }
 
+    /**
+     * Devuelve una cita.
+     * <p>
+     * Para un CLIENTE, una cita ajena y una inexistente responden igual (403), porque {@code @authz} rechaza antes
+     * de llegar aquí; así no se revela qué identificadores existen.
+     *
+     * @param id identificador de la cita
+     * @return la cita con sus enlaces
+     * @throws RecursoNoEncontradoException si la cita no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerCitaPorId", summary = "Consultar una cita",
             description = "Devuelve la cita con enlaces a su mascota, a los expedientes de la mascota y a las acciones "
                     + "posibles. Un CLIENTE solo ve las citas de sus mascotas.")
@@ -128,6 +145,14 @@ public class CitaController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada"));
     }
 
+    /**
+     * Cambia el estado de una cita Agendada a Completada o Cancelada. El patrón del parámetro rechaza otros valores
+     * con 400 antes de llegar al servicio, que además valida la transición.
+     *
+     * @param id identificador de la cita
+     * @param estado nuevo estado: Completada o Cancelada
+     * @return la cita actualizada
+     */
     @Operation(operationId = "actualizarEstadoCita", summary = "Cambiar el estado de una cita",
             description = "Pasa una cita Agendada a Completada o Cancelada, que son estados finales. Solo VETERINARIO y "
                     + "ADMIN.")
@@ -166,6 +191,12 @@ public class CitaController {
         return ResponseEntity.ok(ensamblador.toModel(citaService.cancelarCita(id)));
     }
 
+    /**
+     * Lista las citas de una mascota, en cualquier estado.
+     *
+     * @param mascotaId identificador de la mascota
+     * @return colección HAL de citas
+     */
     @Operation(operationId = "listarCitasPorMascota", summary = "Listar las citas de una mascota",
             description = "Todas las citas de la mascota, en cualquier estado. Un CLIENTE solo consulta sus mascotas.")
     @ApiResponses({
@@ -182,6 +213,12 @@ public class CitaController {
                 linkTo(methodOn(CitaController.class).listarCitasPorMascota(mascotaId)).withSelfRel());
     }
 
+    /**
+     * Lista la agenda de un veterinario.
+     *
+     * @param veterinarioId identificador del veterinario
+     * @return colección HAL de citas
+     */
     @Operation(operationId = "listarCitasPorVeterinario", summary = "Listar las citas de un veterinario",
             description = "Agenda del veterinario indicado. Solo VETERINARIO y ADMIN.")
     @ApiResponses({
@@ -198,6 +235,13 @@ public class CitaController {
                 linkTo(methodOn(CitaController.class).listarCitasPorVeterinario(veterinarioId)).withSelfRel());
     }
 
+    /**
+     * Lista las citas cuya fecha y hora está dentro del rango, ambos extremos incluidos.
+     *
+     * @param inicio inicio del rango (ISO 8601)
+     * @param fin fin del rango (ISO 8601)
+     * @return colección HAL de citas
+     */
     @Operation(operationId = "listarCitasEntreFechas", summary = "Listar las citas entre dos fechas",
             description = "Citas cuya fecha y hora está dentro del rango. Solo VETERINARIO y ADMIN.")
     @ApiResponses({

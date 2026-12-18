@@ -30,6 +30,7 @@ import io.swagger.v3.oas.models.tags.Tag;
 @Configuration
 public class OpenApiConfig {
 
+    /** Nombre del esquema de seguridad Bearer JWT que usan las operaciones protegidas. */
     public static final String ESQUEMA_JWT = "bearerAuth";
 
     private static final String DESCRIPCION = """
@@ -46,6 +47,11 @@ public class OpenApiConfig {
             **403 y 404:** para un CLIENTE, un recurso ajeno y uno inexistente responden igual (403), \
             para no revelar qué identificadores existen.""";
 
+    /**
+     * Información general, servidor fijo, esquema JWT, respuestas de error reutilizables y etiquetas de la API.
+     *
+     * @return documento base sobre el que springdoc agrega las rutas
+     */
     @Bean
     public OpenAPI openApi() {
         Components componentes = new Components()
@@ -153,36 +159,43 @@ public class OpenApiConfig {
 
     // ---- Grupos: un documento por microservicio lógico, más el completo ----
 
+    /** Documento con todos los endpoints de la API. */
     @Bean
     public GroupedOpenApi grupoCompleto() {
         return grupo("completo", "/api/**");
     }
 
+    /** Microservicio lógico de identidad: punto de entrada, autenticación y usuarios. */
     @Bean
     public GroupedOpenApi grupoUsuarios() {
         return grupo("usuarios", "/api", "/api/auth/**", "/api/usuarios/**");
     }
 
+    /** Microservicio lógico de mascotas. */
     @Bean
     public GroupedOpenApi grupoMascotas() {
         return grupo("mascotas", "/api/mascotas/**");
     }
 
+    /** Microservicio lógico de citas. */
     @Bean
     public GroupedOpenApi grupoCitas() {
         return grupo("citas", "/api/citas/**");
     }
 
+    /** Microservicio lógico de expedientes médicos (información clínica sensible). */
     @Bean
     public GroupedOpenApi grupoExpedientes() {
         return grupo("expedientes", "/api/expedientes/**");
     }
 
+    /** Microservicio lógico de catálogo y ventas: productos, stock y compras. */
     @Bean
     public GroupedOpenApi grupoVentas() {
         return grupo("catalogo-y-ventas", "/api/productos/**", "/api/ventas/**");
     }
 
+    /** Microservicio lógico de fidelización: puntos, canjes y notificaciones. */
     @Bean
     public GroupedOpenApi grupoFidelizacion() {
         return grupo("recompensas-y-notificaciones", "/api/recompensas/**", "/api/notificaciones/**");

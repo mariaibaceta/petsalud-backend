@@ -18,11 +18,13 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
     private final EscritorErrorJson escritor;
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el manejador con el escritor de errores JSON y la auditoría. */
     public JwtAccessDeniedHandler(EscritorErrorJson escritor, AuditoriaSeguridad auditoria) {
         this.escritor = escritor;
         this.auditoria = auditoria;
     }
 
+    /** Registra el acceso denegado en el log de seguridad y responde 403 con {@code ErrorRespuesta}. */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {

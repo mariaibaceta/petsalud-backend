@@ -10,6 +10,12 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Cita de una mascota con un veterinario.
+ * <p>
+ * Cada cita dura lo que indica {@code citas.duracion-minutos} (30 por defecto) y no puede superponerse con otra
+ * cita no cancelada del mismo veterinario (ver {@code CitaServiceImpl}).
+ */
 @Entity
 @Table(name = "citas")
 @Getter
@@ -25,7 +31,8 @@ public class Cita {
 
     private LocalDateTime fechaHora;
 
-    private String estado; // Ejemplos: "Agendada", "Cancelada", "Completada"
+    /** Estado del ciclo de vida: Agendada al crearla; Completada y Cancelada son estados finales. */
+    private String estado;
 
     @Column(length = 300)
     private String motivo;

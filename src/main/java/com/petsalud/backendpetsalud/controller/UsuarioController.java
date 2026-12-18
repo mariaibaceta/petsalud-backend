@@ -54,6 +54,7 @@ public class UsuarioController {
     private final UsuarioEnsamblador ensamblador;
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public UsuarioController(UsuarioService usuarioService, UsuarioEnsamblador ensamblador, AuditoriaSeguridad auditoria) {
         this.usuarioService = usuarioService;
         this.ensamblador = ensamblador;
@@ -79,6 +80,13 @@ public class UsuarioController {
         return Respuestas.creado(ensamblador.toModel(nuevo));
     }
 
+    /**
+     * Devuelve el perfil de un usuario, sin la contraseña.
+     *
+     * @param id identificador del usuario
+     * @return el usuario con sus enlaces
+     * @throws RecursoNoEncontradoException si el usuario no existe (solo lo ve el personal)
+     */
     @Operation(operationId = "obtenerUsuarioPorId", summary = "Consultar un usuario",
             description = "Devuelve el perfil con enlaces a sus mascotas, ventas, recompensas y notificaciones. Un "
                     + "CLIENTE solo ve su perfil.")
@@ -97,6 +105,13 @@ public class UsuarioController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 
+    /**
+     * Actualiza nombre, apellido, teléfono y dirección. El correo, la contraseña y el rol no cambian por esta vía.
+     *
+     * @param id identificador del usuario
+     * @param solicitud nuevos datos personales
+     * @return el usuario actualizado
+     */
     @Operation(operationId = "actualizarUsuario", summary = "Actualizar los datos personales",
             description = "No modifica el correo, la contraseña ni el rol. Puede hacerlo el propio usuario o un ADMIN.")
     @ApiResponses({
@@ -136,6 +151,15 @@ public class UsuarioController {
         return ResponseEntity.ok(ensamblador.toModel(usuario));
     }
 
+    /**
+     * Elimina un usuario y registra el evento en el log de seguridad. Si tiene historial, la base de datos rechaza el
+     * borrado (409).
+     *
+     * @param id identificador del usuario
+     * @param actual administrador autenticado, que no puede eliminarse a sí mismo
+     * @param request solicitud HTTP, para la auditoría
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarUsuario", summary = "Eliminar un usuario",
             description = "Solo si no tiene historial: si hay citas, expedientes u otros datos relacionados, responde "
                     + "409. Solo ADMIN, que no puede eliminarse a sí mismo.")
@@ -157,6 +181,11 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Lista todos los usuarios, sin datos sensibles.
+     *
+     * @return colección HAL de usuarios
+     */
     @Operation(operationId = "listarUsuarios", summary = "Listar los usuarios",
             description = "Todos los usuarios, sin datos sensibles. Solo VETERINARIO y ADMIN.")
     @ApiResponses({

@@ -29,6 +29,7 @@ public class AutorizacionService {
     private final RecompensaRepository recompensaRepository;
     private final NotificacionRepository notificacionRepository;
 
+    /** Crea el servicio con los repositorios que permiten verificar la propiedad. */
     public AutorizacionService(MascotaRepository mascotaRepository, CitaRepository citaRepository,
                                ExpedienteMedicoRepository expedienteRepository, VentaRepository ventaRepository,
                                RecompensaRepository recompensaRepository, NotificacionRepository notificacionRepository) {
@@ -46,32 +47,68 @@ public class AutorizacionService {
         return actual != null && actual.equals(usuarioId);
     }
 
+    /**
+     * Indica si la mascota pertenece al usuario autenticado.
+     *
+     * @param mascotaId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioMascota(Long mascotaId) {
         Long actual = idUsuarioActual();
         return actual != null && mascotaId != null && mascotaRepository.existsByIdAndPropietarioId(mascotaId, actual);
     }
 
+    /**
+     * Indica si la cita es de una mascota del usuario autenticado.
+     *
+     * @param citaId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioCita(Long citaId) {
         Long actual = idUsuarioActual();
         return actual != null && citaId != null && citaRepository.existsByIdAndMascotaPropietarioId(citaId, actual);
     }
 
+    /**
+     * Indica si el expediente es de una mascota del usuario autenticado.
+     *
+     * @param expedienteId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioExpediente(Long expedienteId) {
         Long actual = idUsuarioActual();
         return actual != null && expedienteId != null
                 && expedienteRepository.existsByIdAndMascotaPropietarioId(expedienteId, actual);
     }
 
+    /**
+     * Indica si la venta es del usuario autenticado.
+     *
+     * @param ventaId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioVenta(Long ventaId) {
         Long actual = idUsuarioActual();
         return actual != null && ventaId != null && ventaRepository.existsByIdAndUsuarioId(ventaId, actual);
     }
 
+    /**
+     * Indica si el movimiento de puntos es del usuario autenticado.
+     *
+     * @param recompensaId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioRecompensa(Long recompensaId) {
         Long actual = idUsuarioActual();
         return actual != null && recompensaId != null && recompensaRepository.existsByIdAndUsuarioId(recompensaId, actual);
     }
 
+    /**
+     * Indica si el usuario autenticado es el destinatario de la notificación.
+     *
+     * @param notificacionId identificador del recurso
+     * @return false si el recurso no existe o pertenece a otro usuario
+     */
     public boolean esPropietarioNotificacion(Long notificacionId) {
         Long actual = idUsuarioActual();
         return actual != null && notificacionId != null

@@ -38,6 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtAuthenticationEntryPoint entryPoint;
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el filtro con el validador de JWT, la carga de usuarios, la respuesta 401 y la auditoría. */
     public JwtAuthenticationFilter(JwtUtil jwtUtil, UsuarioDetailsService usuarioDetailsService,
                                    JwtAuthenticationEntryPoint entryPoint, AuditoriaSeguridad auditoria) {
         this.jwtUtil = jwtUtil;
@@ -46,6 +47,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.auditoria = auditoria;
     }
 
+    /**
+     * Autentica la solicitud si trae un JWT válido. Sin cabecera Bearer la deja pasar para que decidan las reglas
+     * de autorización; con un token inválido corta la cadena y responde 401.
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {

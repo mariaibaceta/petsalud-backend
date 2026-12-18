@@ -17,6 +17,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link ExpedienteMedicoService}: decide quién figura como veterinario
+ * responsable (D4) y fija la fecha del registro en el servidor.
+ */
 @Service
 public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
 
@@ -24,6 +28,7 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
     private final MascotaRepository mascotaRepository;
     private final UsuarioRepository usuarioRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public ExpedienteMedicoServiceImpl(ExpedienteMedicoRepository expedienteMedicoRepository, MascotaRepository mascotaRepository, UsuarioRepository usuarioRepository) {
         this.expedienteMedicoRepository = expedienteMedicoRepository;
         this.mascotaRepository = mascotaRepository;

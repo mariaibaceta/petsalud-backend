@@ -24,6 +24,13 @@ public class TextoSeguroValidator implements ConstraintValidator<TextoSeguro, St
     private static final Pattern PATRON_PELIGROSO =
             Pattern.compile("(?i)(javascript\\s*:|vbscript\\s*:|data\\s*:\\s*text/html|\\bon[a-z]+\\s*=)");
 
+    /**
+     * Acepta null o vacío (la obligatoriedad la controla {@code @NotBlank}) y rechaza cualquier contenido activo.
+     *
+     * @param valor texto recibido
+     * @param context contexto de la validación
+     * @return true si el texto es seguro
+     */
     @Override
     public boolean isValid(String valor, ConstraintValidatorContext context) {
         if (valor == null || valor.isEmpty()) {
@@ -32,6 +39,12 @@ public class TextoSeguroValidator implements ConstraintValidator<TextoSeguro, St
         return !contieneContenidoActivo(valor);
     }
 
+    /**
+     * Indica si el texto contiene HTML, scripts, esquemas peligrosos o manejadores de eventos.
+     *
+     * @param valor texto que se revisa, no nulo
+     * @return true si el texto debe rechazarse
+     */
     public static boolean contieneContenidoActivo(String valor) {
         if (PATRON_PELIGROSO.matcher(valor).find()) {
             return true;

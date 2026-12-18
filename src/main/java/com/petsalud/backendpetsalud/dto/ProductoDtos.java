@@ -13,11 +13,15 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+/**
+ * Records de entrada y salida del catálogo. La entrada se valida con Bean Validation y la salida no expone la entidad JPA.
+ */
 public final class ProductoDtos {
 
     private ProductoDtos() {
     }
 
+    /** Datos de un producto del catálogo. El precio se expresa en pesos chilenos. */
     public record ProductoRequest(
             @Schema(description = "Nombre del producto", example = "Pelota de caucho")
             @NotBlank @Size(max = 100) @TextoSeguro String nombre,
@@ -30,12 +34,18 @@ public final class ProductoDtos {
             @Schema(description = "Categoría", example = "Juguetes")
             @NotBlank @Size(max = 50) @TextoSeguro String categoria) {
 
+        /**
+         * Crea la entidad a partir de los datos validados.
+         *
+         * @return producto sin persistir
+         */
         public Producto aEntidad() {
             return Producto.builder().nombre(nombre).descripcion(descripcion).precio(precio).stock(stock)
                     .categoria(categoria).build();
         }
     }
 
+    /** Producto tal como lo expone la API. */
     @Relation(collectionRelation = "productos", itemRelation = "producto")
     public record ProductoResponse(
             @Schema(description = "Identificador del producto", example = "2")
@@ -50,6 +60,12 @@ public final class ProductoDtos {
             Integer stock,
             @Schema(description = "Categoría", example = "Juguetes")
             String categoria) {
+        /**
+         * Convierte la entidad en la respuesta.
+         *
+         * @param p producto
+         * @return respuesta del producto
+         */
         public static ProductoResponse de(Producto p) {
             return new ProductoResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getPrecio(), p.getStock(),
                     p.getCategoria());

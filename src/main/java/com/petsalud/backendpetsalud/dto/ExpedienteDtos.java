@@ -9,11 +9,15 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
+/**
+ * Records de entrada y salida de los expedientes médicos. La entrada se valida con Bean Validation y la salida no expone la entidad JPA.
+ */
 public final class ExpedienteDtos {
 
     private ExpedienteDtos() {
     }
 
+    /** Datos clínicos de un registro. La mascota, el veterinario y la fecha no vienen aquí: los fija el servidor. */
     public record ExpedienteRequest(
             @Schema(description = "Descripción de la atención", example = "Vacunación anual")
             @NotBlank @Size(max = 500) @TextoSeguro String descripcion,
@@ -24,12 +28,18 @@ public final class ExpedienteDtos {
             @Schema(description = "Observaciones adicionales (opcional)", example = "Repetir el control en un año")
             @Size(max = 500) @TextoSeguro String observaciones) {
 
+        /**
+         * Crea la entidad sin mascota, veterinario ni fecha, que asigna el servicio.
+         *
+         * @return expediente sin persistir
+         */
         public ExpedienteMedico aEntidad() {
             return ExpedienteMedico.builder().descripcion(descripcion).diagnostico(diagnostico)
                     .tratamiento(tratamiento).observaciones(observaciones).build();
         }
     }
 
+    /** Expediente médico tal como lo expone la API. */
     @Relation(collectionRelation = "expedientes", itemRelation = "expediente")
     public record ExpedienteResponse(
             @Schema(description = "Identificador del expediente", example = "1")
@@ -48,6 +58,12 @@ public final class ExpedienteDtos {
             Long mascotaId,
             @Schema(description = "Veterinario responsable", example = "2")
             Long veterinarioId) {
+        /**
+         * Convierte la entidad en la respuesta.
+         *
+         * @param e expediente
+         * @return respuesta del expediente
+         */
         public static ExpedienteResponse de(ExpedienteMedico e) {
             return new ExpedienteResponse(e.getId(), e.getFecha(), e.getDescripcion(), e.getDiagnostico(),
                     e.getTratamiento(), e.getObservaciones(), e.getMascota() != null ? e.getMascota().getId() : null,

@@ -10,6 +10,10 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * Producto del catálogo con su stock disponible. El nombre es único (lo valida el servicio) y el stock se
+ * descuenta al registrar una venta.
+ */
 @Entity
 @Table(name = "productos")
 @Getter

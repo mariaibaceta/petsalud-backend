@@ -32,10 +32,18 @@ public class UsuarioEnsamblador implements RepresentationModelAssembler<Usuario,
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public UsuarioEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte el usuario en un modelo HAL. Sin sesión (recién registrado) solo ofrece el login; con sesión, los
+     * enlaces a sus datos y las acciones que el rol permite.
+     *
+     * @param usuario entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<UsuarioResponse> toModel(Usuario usuario) {
         Long id = usuario.getId();

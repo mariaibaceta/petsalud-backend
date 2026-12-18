@@ -27,10 +27,17 @@ public class VentaEnsamblador implements RepresentationModelAssembler<Venta, Ent
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public VentaEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte la venta en un modelo HAL; cada línea del detalle lleva su enlace al producto.
+     *
+     * @param venta entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<VentaResponse> toModel(Venta venta) {
         Long id = venta.getId();

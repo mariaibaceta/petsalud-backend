@@ -15,12 +15,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link UsuarioService}: normaliza el correo, cifra la contraseña con BCrypt y
+ * evita que un administrador cambie su propio rol o elimine su cuenta.
+ */
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /** Crea el servicio con sus repositorios y el codificador BCrypt. */
     public UsuarioServiceImpl(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;

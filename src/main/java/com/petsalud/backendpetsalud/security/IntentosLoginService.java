@@ -36,6 +36,13 @@ public class IntentosLoginService {
     private final Duration bloqueo;
     private final Clock reloj;
 
+    /**
+     * Crea el servicio con los límites de {@code application.properties} y el reloj del sistema.
+     *
+     * @param maxIntentosEmail fallos que bloquean un correo
+     * @param maxIntentosIp fallos que bloquean una IP
+     * @param bloqueoMinutos duración del bloqueo y de la ventana de conteo
+     */
     @Autowired
     public IntentosLoginService(@Value("${seguridad.login.max-intentos}") int maxIntentosEmail,
                                 @Value("${seguridad.login.max-intentos-ip}") int maxIntentosIp,
@@ -55,6 +62,12 @@ public class IntentosLoginService {
         return Math.max(restantes(claveEmail(email)), restantes(claveIp(ip)));
     }
 
+    /**
+     * Registra un intento fallido para el correo y para la IP; al llegar al máximo, esa clave queda bloqueada.
+     *
+     * @param email correo usado en el intento
+     * @param ip IP de origen
+     */
     public void registrarFallo(String email, String ip) {
         fallo(claveEmail(email), maxIntentosEmail);
         fallo(claveIp(ip), maxIntentosIp);

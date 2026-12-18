@@ -38,10 +38,15 @@ public class GlobalExceptionHandler {
 
     private final AuditoriaSeguridad auditoria;
 
+    /** Crea el manejador con la auditoría, que registra los accesos denegados. */
     public GlobalExceptionHandler(AuditoriaSeguridad auditoria) {
         this.auditoria = auditoria;
     }
 
+    /**
+     * 400 por un cuerpo JSON que no cumple las validaciones: un mensaje por campo, ordenados para
+     * que la respuesta sea estable.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorRespuesta> validacionBody(MethodArgumentNotValidException ex, HttpServletRequest req) {
         List<String> detalles = ex.getBindingResult().getFieldErrors().stream()
@@ -50,6 +55,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "Datos de entrada inválidos", req, detalles);
     }
 
+    /** 400 por parámetros de ruta o de consulta que no cumplen sus restricciones. */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErrorRespuesta> validacionParametros(HandlerMethodValidationException ex, HttpServletRequest req) {
         List<String> detalles = ex.getParameterValidationResults().stream()
@@ -59,12 +65,17 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "Parámetros inválidos", req, detalles);
     }
 
+    /** 400 por restricciones de Bean Validation verificadas fuera del enlace de datos de Spring MVC. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorRespuesta> validacion(ConstraintViolationException ex, HttpServletRequest req) {
         List<String> detalles = ex.getConstraintViolations().stream().map(v -> v.getMessage()).sorted().toList();
         return error(HttpStatus.BAD_REQUEST, "Parámetros inválidos", req, detalles);
     }
 
+    /**
+     * 400 por un parámetro ausente o de tipo incorrecto (por ejemplo, un id que no es número);
+     * solo se informa su nombre.
+     */
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
     public ResponseEntity<ErrorRespuesta> parametroIncorrecto(Exception ex, HttpServletRequest req) {
         String nombre = ex instanceof MethodArgumentTypeMismatchException m ? m.getName()
@@ -72,38 +83,54 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "Parámetro ausente o con formato incorrecto: " + nombre, req, List.of());
     }
 
+    /**
+     * 400 por un cuerpo que no es JSON válido. No se reenvía el error del parser, que puede revelar
+     * clases internas.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorRespuesta> cuerpoIlegible(HttpServletRequest req) {
         return error(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud no es un JSON válido", req, List.of());
     }
 
+    /** 415 cuando el cuerpo no se envía como application/json. */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorRespuesta> tipoNoSoportado(HttpServletRequest req) {
         return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type no soportado (use application/json)", req, List.of());
     }
 
+    /** 405 cuando la ruta existe pero no admite el método HTTP. */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorRespuesta> metodoNoSoportado(HttpServletRequest req) {
         return error(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP no permitido", req, List.of());
     }
 
+    /** 404 por un recurso de dominio inexistente o por una ruta sin controlador. */
     @ExceptionHandler({RecursoNoEncontradoException.class, NoResourceFoundException.class})
     public ResponseEntity<ErrorRespuesta> noEncontrado(Exception ex, HttpServletRequest req) {
         String mensaje = ex instanceof RecursoNoEncontradoException ? ex.getMessage() : "Recurso no encontrado";
         return error(HttpStatus.NOT_FOUND, mensaje, req, List.of());
     }
 
+    /**
+     * 400 por una regla de negocio incumplida; el mensaje de la excepción está pensado para el
+     * cliente.
+     */
     @ExceptionHandler(ReglaNegocioException.class)
     public ResponseEntity<ErrorRespuesta> reglaNegocio(ReglaNegocioException ex, HttpServletRequest req) {
         return error(HttpStatus.BAD_REQUEST, ex.getMessage(), req, List.of());
     }
 
+    /**
+     * 409 cuando la base de datos rechaza la operación por datos relacionados (por ejemplo, eliminar
+     * un producto con ventas). En el log queda solo el tipo de la causa, sin el SQL.
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorRespuesta> integridad(DataIntegrityViolationException ex, HttpServletRequest req) {
         LOG.warn("Violación de integridad en {}: {}", req.getRequestURI(), ex.getMostSpecificCause().getClass().getSimpleName());
         return error(HttpStatus.CONFLICT, "La operación entra en conflicto con datos relacionados", req, List.of());
     }
 
+    /** 429 con la cabecera Retry-After cuando el login está bloqueado por intentos fallidos. */
     @ExceptionHandler(CuentaBloqueadaException.class)
     public ResponseEntity<ErrorRespuesta> bloqueada(CuentaBloqueadaException ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
@@ -117,7 +144,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "Credenciales inválidas", req, List.of());
     }
 
-    /** @PreAuthorize denegado dentro de un controlador: 403 + registro en el log de seguridad. */
+    /** {@code @PreAuthorize} denegado dentro de un controlador: 403 + registro en el log de seguridad. */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorRespuesta> accesoDenegado(HttpServletRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

@@ -56,12 +56,19 @@ public class ProductoController {
     private final ProductoEnsamblador ensamblador;
     private final SesionActual sesion;
 
+    /** Crea el controlador con sus dependencias, inyectadas por Spring. */
     public ProductoController(ProductoService productoService, ProductoEnsamblador ensamblador, SesionActual sesion) {
         this.productoService = productoService;
         this.ensamblador = ensamblador;
         this.sesion = sesion;
     }
 
+    /**
+     * Agrega un producto al catálogo.
+     *
+     * @param solicitud datos del producto; el nombre debe ser único
+     * @return 201 con el producto creado
+     */
     @Operation(operationId = "agregarProducto", summary = "Agregar un producto",
             description = "Crea un producto con nombre único. Solo VETERINARIO y ADMIN.")
     @ApiResponses({
@@ -78,6 +85,13 @@ public class ProductoController {
         return Respuestas.creado(ensamblador.toModel(productoService.agregarProducto(solicitud.aEntidad())));
     }
 
+    /**
+     * Devuelve un producto del catálogo.
+     *
+     * @param id identificador del producto
+     * @return el producto con sus enlaces
+     * @throws RecursoNoEncontradoException si el producto no existe
+     */
     @Operation(operationId = "obtenerProductoPorId", summary = "Consultar un producto",
             description = "Disponible para cualquier usuario autenticado.")
     @ApiResponses({
@@ -94,6 +108,13 @@ public class ProductoController {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado"));
     }
 
+    /**
+     * Reemplaza los datos de un producto. Las ventas anteriores conservan su precio histórico.
+     *
+     * @param id identificador del producto
+     * @param solicitud nuevos datos
+     * @return el producto actualizado
+     */
     @Operation(operationId = "actualizarProducto", summary = "Actualizar un producto",
             description = "Reemplaza los datos del producto. Un cambio de precio no altera las ventas anteriores. Solo "
                     + "VETERINARIO y ADMIN.")
@@ -112,6 +133,12 @@ public class ProductoController {
         return ResponseEntity.ok(ensamblador.toModel(productoService.actualizarProducto(id, solicitud.aEntidad())));
     }
 
+    /**
+     * Elimina un producto. Si tiene ventas, la base de datos rechaza el borrado y la respuesta es 409.
+     *
+     * @param id identificador del producto
+     * @return 204 sin cuerpo
+     */
     @Operation(operationId = "eliminarProducto", summary = "Eliminar un producto",
             description = "Solo si no tiene ventas; si las tiene, responde 409. Solo ADMIN.")
     @ApiResponses({
@@ -129,6 +156,11 @@ public class ProductoController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Lista el catálogo completo.
+     *
+     * @return colección HAL de productos
+     */
     @Operation(operationId = "listarProductos", summary = "Listar los productos",
             description = "Catálogo completo, para cualquier usuario autenticado.")
     @ApiResponses({
@@ -157,6 +189,12 @@ public class ProductoController {
                 linkTo(methodOn(ProductoController.class).listarProductosPorCategoria(categoria)).withSelfRel());
     }
 
+    /**
+     * Lista los productos con menos unidades que la cantidad indicada (el límite no se incluye).
+     *
+     * @param cantidad límite de unidades, entre 0 y 100000
+     * @return colección HAL de productos
+     */
     @Operation(operationId = "listarProductosConStockBajo", summary = "Listar los productos con stock bajo",
             description = "Productos con menos unidades que la cantidad indicada. Solo VETERINARIO y ADMIN.")
     @ApiResponses({

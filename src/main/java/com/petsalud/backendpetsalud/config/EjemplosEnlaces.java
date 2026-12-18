@@ -85,6 +85,11 @@ public class EjemplosEnlaces {
             "size", "Elementos por página (máximo 100)",
             "sort", "Orden: campo,asc o campo,desc. Los campos permitidos están en la descripción del endpoint");
 
+    /**
+     * Agrega a cada esquema con {@code _links} su ejemplo de enlaces y traduce los parámetros de paginación.
+     *
+     * @return personalizador que springdoc aplica a todos los grupos
+     */
     @Bean
     public GlobalOpenApiCustomizer ejemplosDeEnlaces() {
         return api -> {

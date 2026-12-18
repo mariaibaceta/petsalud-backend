@@ -24,10 +24,29 @@ public record ErrorRespuesta(
         @Schema(description = "Un mensaje por cada campo inválido (solo en validaciones)")
         List<String> detalles) {
 
+    /**
+     * Crea un error sin detalles de validación.
+     *
+     * @param status código HTTP
+     * @param error nombre del código HTTP
+     * @param mensaje explicación para el cliente
+     * @param ruta ruta solicitada
+     * @return error con la hora actual
+     */
     public static ErrorRespuesta de(int status, String error, String mensaje, String ruta) {
         return new ErrorRespuesta(Instant.now(), status, error, mensaje, ruta, List.of());
     }
 
+    /**
+     * Crea un error con un mensaje por cada campo inválido.
+     *
+     * @param status código HTTP
+     * @param error nombre del código HTTP
+     * @param mensaje explicación para el cliente
+     * @param ruta ruta solicitada
+     * @param detalles mensajes por campo
+     * @return error con la hora actual
+     */
     public static ErrorRespuesta de(int status, String error, String mensaje, String ruta, List<String> detalles) {
         return new ErrorRespuesta(Instant.now(), status, error, mensaje, ruta, detalles);
     }

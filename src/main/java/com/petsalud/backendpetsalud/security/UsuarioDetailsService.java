@@ -20,10 +20,18 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
 
+    /** Crea el servicio con el repositorio de usuarios. */
     public UsuarioDetailsService(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
     }
 
+    /**
+     * Carga el usuario por correo, normalizado en minúsculas.
+     *
+     * @param email correo del usuario
+     * @return datos de seguridad del usuario
+     * @throws UsernameNotFoundException con un mensaje genérico si no existe
+     */
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {

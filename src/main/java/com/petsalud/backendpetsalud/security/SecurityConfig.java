@@ -42,6 +42,7 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint entryPoint;
     private final JwtAccessDeniedHandler accessDeniedHandler;
 
+    /** Crea la configuración con el filtro JWT y las respuestas 401 y 403 en JSON. */
     public SecurityConfig(JwtAuthenticationFilter jwtFilter, JwtAuthenticationEntryPoint entryPoint,
                           JwtAccessDeniedHandler accessDeniedHandler) {
         this.jwtFilter = jwtFilter;
@@ -49,6 +50,14 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
     }
 
+    /**
+     * Cadena principal de la API: sin estado, con el filtro JWT antes del de usuario y contraseña, reglas por URL y
+     * {@code denyAll} para cualquier ruta no prevista.
+     *
+     * @param http configurador de seguridad
+     * @return cadena de filtros de la API
+     * @throws Exception si la configuración falla
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http

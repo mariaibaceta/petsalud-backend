@@ -12,11 +12,15 @@ import com.petsalud.backendpetsalud.entity.Cita;
 
 import java.time.LocalDateTime;
 
+/**
+ * Records de entrada y salida de las citas. La entrada se valida con Bean Validation y la salida no expone la entidad JPA.
+ */
 public final class CitaDtos {
 
     private CitaDtos() {
     }
 
+    /** Datos para agendar una cita. El estado no se recibe: toda cita nueva queda Agendada. */
     @Schema(description = "Datos para agendar una cita")
     public record CitaRequest(
             @Schema(description = "Mascota que se atenderá. Un CLIENTE solo puede indicar una suya", example = "1")
@@ -29,6 +33,7 @@ public final class CitaDtos {
             @NotBlank @Size(max = 300) @TextoSeguro String motivo) {
     }
 
+    /** Cita tal como la expone la API, con los nombres de la mascota y del veterinario para evitar otra consulta. */
     @Relation(collectionRelation = "citas", itemRelation = "cita")
     public record CitaResponse(
             @Schema(description = "Identificador de la cita", example = "1")
@@ -47,6 +52,12 @@ public final class CitaDtos {
             Long veterinarioId,
             @Schema(description = "Nombre del veterinario", example = "Víctor Soto")
             String veterinarioNombre) {
+        /**
+         * Convierte la entidad en la respuesta; tolera relaciones nulas.
+         *
+         * @param c cita
+         * @return respuesta de la cita
+         */
         public static CitaResponse de(Cita c) {
             return new CitaResponse(c.getId(), c.getFechaHora(), c.getEstado(), c.getMotivo(),
                     c.getMascota() != null ? c.getMascota().getId() : null,

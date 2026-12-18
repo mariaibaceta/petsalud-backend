@@ -18,14 +18,38 @@ import java.util.Locale;
 @Component
 public class AuditoriaSeguridad {
 
+    /** Eventos que se registran. Los de éxito van con nivel INFO y el resto con WARN, para filtrar lo sospechoso. */
     public enum Evento {
-        LOGIN_EXITOSO, LOGIN_FALLIDO, CUENTA_BLOQUEADA, REGISTRO_USUARIO,
-        TOKEN_INVALIDO, ACCESO_NO_AUTENTICADO, ACCESO_DENEGADO,
-        CAMBIO_ROL, USUARIO_ELIMINADO
+        /** Inicio de sesión correcto (INFO). */
+        LOGIN_EXITOSO,
+        /** Credenciales incorrectas. */
+        LOGIN_FALLIDO,
+        /** Intento de login durante un bloqueo activo. */
+        CUENTA_BLOQUEADA,
+        /** Alta de un cliente por el registro público (INFO). */
+        REGISTRO_USUARIO,
+        /** JWT manipulado, expirado, de otro emisor o de un usuario que ya no existe. */
+        TOKEN_INVALIDO,
+        /** Solicitud a un recurso protegido sin token. */
+        ACCESO_NO_AUTENTICADO,
+        /** Usuario autenticado sin el rol o la propiedad requerida. */
+        ACCESO_DENEGADO,
+        /** Un ADMIN cambió el rol de un usuario. */
+        CAMBIO_ROL,
+        /** Un ADMIN eliminó un usuario. */
+        USUARIO_ELIMINADO
     }
 
     private static final Logger LOG = LoggerFactory.getLogger("SEGURIDAD");
 
+    /**
+     * Escribe una línea con el evento, el usuario enmascarado, la IP, el método, la ruta y un detalle saneado.
+     *
+     * @param evento tipo de evento
+     * @param usuario correo del usuario, o null si es anónimo
+     * @param request solicitud HTTP; puede ser null
+     * @param detalle información adicional, sin contraseñas ni tokens
+     */
     public void registrar(Evento evento, String usuario, HttpServletRequest request, String detalle) {
         String linea = String.format("evento=%s usuario=%s ip=%s metodo=%s ruta=%s detalle=\"%s\"",
                 evento,

@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** Implementación de {@link NotificacionService}: fija la fecha y el estado no leído al enviar. */
 @Service
 public class NotificacionServiceImpl implements NotificacionService {
 
@@ -19,6 +20,7 @@ public class NotificacionServiceImpl implements NotificacionService {
 
     private final UsuarioRepository usuarioRepository;
 
+    /** Crea el servicio con sus dependencias, inyectadas por Spring. */
     public NotificacionServiceImpl(NotificacionRepository notificacionRepository, UsuarioRepository usuarioRepository) {
         this.notificacionRepository = notificacionRepository;
         this.usuarioRepository = usuarioRepository;

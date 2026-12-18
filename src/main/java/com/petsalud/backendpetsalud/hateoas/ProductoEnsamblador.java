@@ -21,10 +21,17 @@ public class ProductoEnsamblador implements RepresentationModelAssembler<Product
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public ProductoEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte el producto en un modelo HAL. Actualizar se ofrece al personal y eliminar, solo al ADMIN.
+     *
+     * @param producto entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<ProductoResponse> toModel(Producto producto) {
         Long id = producto.getId();

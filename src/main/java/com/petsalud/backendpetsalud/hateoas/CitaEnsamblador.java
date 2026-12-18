@@ -27,10 +27,18 @@ public class CitaEnsamblador implements RepresentationModelAssembler<Cita, Entit
 
     private final SesionActual sesion;
 
+    /** Crea el ensamblador con el acceso a la sesión actual, que decide qué enlaces mostrar. */
     public CitaEnsamblador(SesionActual sesion) {
         this.sesion = sesion;
     }
 
+    /**
+     * Convierte la cita en un modelo HAL. Las acciones dependen del estado: solo una cita Agendada ofrece
+     * cancelar y, al personal, completar.
+     *
+     * @param cita entidad que se representa
+     * @return modelo con los enlaces que corresponden
+     */
     @Override
     public EntityModel<CitaResponse> toModel(Cita cita) {
         Long id = cita.getId();

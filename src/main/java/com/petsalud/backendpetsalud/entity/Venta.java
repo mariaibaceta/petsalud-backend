@@ -13,6 +13,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Compra de un cliente. El detalle se carga junto con la venta (EAGER) porque toda respuesta de venta lo
+ * incluye, y el total es la suma de los subtotales.
+ */
 @Entity
 @Table(name = "ventas")
 @Getter
