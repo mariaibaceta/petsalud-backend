@@ -13,18 +13,24 @@ En la semana 6 se agregó una batería de **pruebas unitarias con JUnit y Mockit
 
 En la semana 8 se documentaron los 49 endpoints con **OpenAPI** (Swagger UI) y las respuestas pasaron a incluir enlaces **HATEOAS** en formato HAL, según el rol y el estado de cada recurso (ver [Documentación de la API](#documentación-de-la-api) y [HATEOAS](#hateoas)).
 
-> Proyecto académico: Desarrollo Backend II (PBY2202), sumativas de las semanas 3, 6 y 8, forma B.
+En la semana 9 (Evaluación Final Transversal) se documentó el código fuente con **Javadoc** en todas las clases y paquetes, se agregó la [ejecución paso a paso](#ejecución-paso-a-paso) y se registró el [cronograma del proyecto](docs/CRONOGRAMA.md). El comportamiento y el contrato de la API no cambiaron (ver [Cambios de la EFT](#cambios-de-la-eft-semana-9)).
+
+> Proyecto académico: Desarrollo Backend II (PBY2202), sumativas de las semanas 3, 6 y 8 y Evaluación Final Transversal (semana 9), forma B.
 
 ## Contenido
 
 - [Stack](#stack)
+- [Arquitectura](#arquitectura)
 - [Requisitos](#requisitos)
 - [Configuración (variables de entorno)](#configuración-variables-de-entorno)
-- [Ejecución](#ejecución)
+- [Ejecución paso a paso](#ejecución-paso-a-paso)
 - [Documentación de la API](#documentación-de-la-api)
+- [Documentación del código (Javadoc)](#documentación-del-código-javadoc)
 - [HATEOAS](#hateoas)
 - [Postman y Newman](#postman-y-newman)
 - [Pruebas](#pruebas)
+- [Cronograma](#cronograma)
+- [Cambios de la EFT (semana 9)](#cambios-de-la-eft-semana-9)
 - [Cambios de la semana 8](#cambios-de-la-semana-8)
 - [Cambios de la semana 6](#cambios-de-la-semana-6)
 - [Usuarios de prueba](#usuarios-de-prueba-solo-desarrollo)
@@ -52,6 +58,22 @@ En la semana 8 se documentaron los 49 endpoints con **OpenAPI** (Swagger UI) y l
 | Reportes y cobertura | Maven Surefire 3.5.6 (XML), Surefire Report Plugin 3.6.1 (HTML), JaCoCo 0.8.16 |
 
 **Sobre la versión de Spring Boot.** El proyecto base usaba Spring Boot 3.3.6, cuya línea 3.3.x dejó de tener soporte OSS el 30-06-2025 y, por lo tanto, ya no recibe parches de seguridad. Se actualizó a 4.1.2, la versión vigente según el calendario oficial de Spring (soporte OSS hasta el 31-07-2027). En Boot 4 el starter `spring-boot-starter-web` quedó reemplazado por `spring-boot-starter-webmvc`, que cumple el mismo propósito (Spring MVC + Tomcat embebido). Por eso el `pom.xml` usa `spring-boot-starter-webmvc` en lugar del `spring-boot-starter-web` que nombra el enunciado.
+
+## Arquitectura
+
+El backend es una sola aplicación Spring Boot organizada por **dominios**. Cada dominio tiene su controlador, su servicio (interfaz e implementación), su repositorio y su ensamblador HATEOAS, y se documenta en un grupo propio de OpenAPI. Esos grupos corresponden a **microservicios lógicos**: comparten el despliegue y la base de datos, pero su contrato se lee y se prueba por separado.
+
+| Grupo de documentación (microservicio lógico) | Rutas | Endpoints |
+|---|---|---|
+| `usuarios` | `/api` (punto de entrada), `/api/auth/**`, `/api/usuarios/**` | 8 |
+| `mascotas` | `/api/mascotas/**` | 5 |
+| `citas` | `/api/citas/**` | 8 |
+| `expedientes` | `/api/expedientes/**` | 5 |
+| `catalogo-y-ventas` | `/api/productos/**`, `/api/ventas/**` | 11 |
+| `recompensas-y-notificaciones` | `/api/recompensas/**`, `/api/notificaciones/**` | 12 |
+| `completo` | `/api/**` | 49 |
+
+Capas transversales: seguridad (`security/`: JWT, roles, `@authz`, bloqueo por intentos y auditoría), manejo de errores (`exception/`), validación (`validation/`) y documentación (`config/`). `GET /api` integra los dominios: devuelve los enlaces que el rol autenticado puede seguir.
 
 ## Requisitos
 
@@ -82,11 +104,53 @@ En el código no hay ningún secreto. Copie `.env.example` como `.env` (archivo 
 | `API_DOCS_ENABLED` | Publica Swagger UI y `/v3/api-docs`. Se recomienda `false` en producción | `true` |
 | `DEMO_PASSWORD` | Contraseña de los usuarios demo (solo dev). Si se deja vacía, se genera una aleatoria y se muestra en consola | `PetSalud#2026` |
 
-## Ejecución
+## Ejecución paso a paso
 
-```bash
-./mvnw spring-boot:run          # http://localhost:8080
-```
+Los comandos están escritos para Linux o macOS; en Windows use `mvnw.cmd` en lugar de `./mvnw`.
+
+1. **Clonar el repositorio.**
+
+   ```bash
+   git clone https://github.com/mariaibaceta/petsalud-backend.git
+   cd petsalud-backend
+   ```
+
+2. **Configurar las variables de entorno.** Copie la plantilla y complete los valores (ver la tabla de la sección anterior). Para `JWT_SECRET` genere un valor nuevo:
+
+   ```bash
+   cp .env.example .env
+   openssl rand -base64 48        # pegue el resultado en JWT_SECRET
+   ```
+
+3. **Levantar MySQL** con el comando de la sección [Requisitos](#requisitos), usando en `.env` el mismo usuario, contraseña y puerto. Compruebe que el contenedor está en marcha:
+
+   ```bash
+   docker ps --filter name=petsalud-mysql
+   ```
+
+4. **Arrancar la aplicación.** Al terminar, la consola muestra `Started BackendpetsaludApplication`. Hibernate crea o actualiza las tablas (`DDL_AUTO`, por defecto `update`) y el perfil `dev`, activo por defecto, carga los [usuarios de prueba](#usuarios-de-prueba-solo-desarrollo).
+
+   ```bash
+   ./mvnw spring-boot:run          # http://localhost:8080
+   ```
+
+5. **Abrir Swagger UI** en `http://localhost:8080/swagger-ui.html`.
+
+6. **Obtener un token** y usarlo:
+
+   ```bash
+   curl -s -X POST http://localhost:8080/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"email":"ana@cliente.cl","password":"<DEMO_PASSWORD>"}'
+
+   curl -s http://localhost:8080/api -H "Authorization: Bearer <token>"
+   ```
+
+7. **Ejecutar las pruebas** (no necesitan MySQL ni la aplicación en marcha):
+
+   ```bash
+   ./mvnw clean verify
+   ```
 
 ## Documentación de la API
 
@@ -107,6 +171,18 @@ En el código no hay ningún secreto. Copie `.env.example` como `.env` (archivo 
 ```bash
 ./mvnw test -Dtest=ContratoOpenApiTest -Dopenapi.actualizar=true
 ```
+
+## Documentación del código (Javadoc)
+
+Todas las clases, interfaces, records y enums de `src/main/java` tienen Javadoc con su responsabilidad, y cada paquete tiene su `package-info.java`. Los métodos públicos de controladores, servicios, ensambladores, seguridad, configuración, validadores y manejo de errores explican sus parámetros, su resultado y las excepciones de negocio. Las pruebas describen en su Javadoc de clase qué validan y de qué tipo son.
+
+Para generar la documentación HTML:
+
+```bash
+./mvnw javadoc:javadoc          # abre target/reports/apidocs/index.html
+```
+
+La generación revisa la sintaxis, el HTML y las referencias de los comentarios (`doclint`) y termina sin errores ni advertencias.
 
 ## HATEOAS
 
@@ -198,6 +274,14 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 | Resultados en XML (uno por clase) | `target/surefire-reports/TEST-*.xml` |
 | Cobertura (JaCoCo) en HTML, XML y CSV | `target/site/jacoco/index.html`, `jacoco.xml`, `jacoco.csv` |
 
+### Resultados de la EFT (18-12-2026, JDK 21)
+
+- `./mvnw clean verify`: **614 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias y con el umbral de cobertura cumplido.
+- Cobertura global: 98,0 % de líneas (1248/1273) y 78,6 % de ramas (286/364).
+- Aplicación contra MySQL 8.4 y colección de Postman con Newman: 73 peticiones y 233 comprobaciones, 0 fallas.
+- `./mvnw javadoc:javadoc`: 0 errores y 0 advertencias.
+- `docs/openapi.json` sin cambios respecto de la semana 8: la prueba de contrato sigue en verde.
+
 ### Resultados de la semana 8 (14-12-2026, JDK 21)
 
 - `./mvnw clean verify`: **614 pruebas, 0 fallas, 0 errores, 0 omitidas**, sin advertencias y con el umbral de cobertura cumplido.
@@ -224,6 +308,22 @@ Ninguna prueba necesita MySQL: las unitarias no usan base de datos y las de inte
 - `./mvnw verify` exige como mínimo 90 % de líneas y 85 % de ramas en cada uno de esos servicios. El umbral se fijó después de medir.
 
 Las pruebas de seguridad de la semana 3 también se ejecutaron manualmente con Postman (Collection Runner) contra la aplicación levantada con MySQL.
+
+## Cronograma
+
+El registro de las actividades de cada semana, con su jefe de proyecto, sus fechas y el commit o la etiqueta que las respalda, está en [`docs/CRONOGRAMA.md`](docs/CRONOGRAMA.md). Las entregas anteriores quedan marcadas con las etiquetas `s3-entrega`, `s6-entrega` y `s8-entrega`.
+
+## Cambios de la EFT (semana 9)
+
+| Cambio | Detalle |
+|---|---|
+| Javadoc en todo el código | Las 92 clases de `src/main/java` y los 11 paquetes (`package-info.java`) documentados; los comentarios explican la responsabilidad y el porqué de las reglas de negocio |
+| Javadoc HTML | `maven-javadoc-plugin` configurado: `./mvnw javadoc:javadoc` sin errores ni advertencias |
+| Comentarios corregidos | Los valores permitidos de `Cita.estado` y `Notificacion.tipo` (este último omitía "Adopción") y el comentario del umbral de cobertura del `pom.xml` (5 servicios) |
+| Documentación del repositorio | Ejecución paso a paso, arquitectura por dominios y [cronograma](docs/CRONOGRAMA.md) |
+| `.gitignore` | Excluye las exportaciones del código (`codigo_*.xml`) |
+
+Sin cambios de comportamiento: las mismas 614 pruebas en verde y el mismo contrato OpenAPI.
 
 ## Cambios de la semana 8
 
@@ -355,6 +455,7 @@ src/main/java/com/petsalud/backendpetsalud/
 └── validation/    @TextoSeguro (anti-XSS)
 src/main/resources/  application.properties (sin secretos), logback-spring.xml
 docs/openapi.json    Contrato OpenAPI versionado
+docs/CRONOGRAMA.md   Cronograma del proyecto con el jefe de proyecto de cada paso
 postman/             Colección y entorno (sin contraseñas)
 src/test/java/com/petsalud/backendpetsalud/
 ├── unitarias/     Pruebas unitarias (JUnit + Mockito) por entidad:
